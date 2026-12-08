@@ -25,6 +25,8 @@ export function loadSettings(): Settings {
   if ((defaults as unknown as Settings).workerUrl) s.workerUrl = (defaults as unknown as Settings).workerUrl;
   // Hesitations are not a personal choice: the site's setting (content/settings.json) always applies.
   s.voice.natural = (defaults as unknown as Settings).voice.natural;
+  // Ambience became on-by-default: browsers that saved the old "off" before the student ever chose it move on to the site default.
+  if (s.ambienceV !== 2) s.ambience = (defaults as unknown as Settings).ambience;
   const az = s.voice?.azure;
   // Azure's speed has no box of its own: it used to be copied from the Phonon/Kokoro speed box (0.9), then
   // defaulted to 0.95, 0.92, then 0.94 (D62, D63, D66); it is now 1 (no slowdown, D67). Browsers on an earlier default move on.
