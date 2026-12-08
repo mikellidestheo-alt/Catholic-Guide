@@ -181,7 +181,7 @@ export class Animator {
       const [eh, ah, fv, ee, oo] = vis;
       const closed = vis.length > 5 ? vis[5] : 0;
       const voc = eh + ah + ee + oo;
-      const open = Math.min(1, 1.1 * (0.35 + 0.65 * smooth(0.3, 0.8, voc))) * smooth(0.03, 0.15, voc);   // opens and partly closes with each syllable
+      const open = Math.min(1, 1.2 * (0.35 + 0.65 * smooth(0.3, 0.8, voc))) * smooth(0.03, 0.15, voc);   // opens and partly closes with each syllable
       const hasMid = this.L("mouth_mid") >= 0, hasSoft = this.L("mouth_osoft") >= 0;
       if (voc > 0.005) {
         const sEh = eh / voc, sAh = ah / voc, sEe = ee / voc, sOo = oo / voc;
@@ -205,7 +205,7 @@ export class Animator {
             set(k, Math.min(want, cap));
             spill += Math.max(0, want - cap);
           }
-          if (spill > 0) set(hasMid ? "mouth_mid" : "mouth_eh", Math.min(spill, 0.85));
+          if (spill > 0) set(hasMid ? "mouth_mid" : "mouth_eh", Math.min(spill, 1));
         }
       }
       set("mouth_fv", fv * 0.8);
