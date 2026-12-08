@@ -120,7 +120,7 @@ export class Animator {
     this.rest = new Float32Array(this.n);
     this.vel = new Float32Array(this.n);
     this.frame = {
-      time: 0, weights: new Float32Array(this.n), yaw: 0, pitch: 0, roll: 0, shiftX: 0, shiftY: 0, breath: 1, headRoll: 0, headX: 0, headY: 0, browUp: 0, browPinch: 0, cheekUp: 0, squint: 0,
+      time: 0, weights: new Float32Array(this.n), yaw: 0, pitch: 0, roll: 0, shiftX: 0, shiftY: 0, breath: 1, headRoll: 0, headX: 0, headY: 0, browUp: 0, browPinch: 0, cheekUp: 0, squint: 0, cheekIn: 0, jawOpen: 0,
       flicker: 1, lampX: 0, blink: 0, eyeDark: 0.5, dust: this.dustBuf, dustCount: 0,
     };
     for (let i = 0; i < 22; i++) this.dustP.push(this.newDust(true));
@@ -431,7 +431,10 @@ export class Animator {
       const up = clamp(W("brows_raised") + 0.6 * (W("brow_left") + W("brow_right")) + idle);
       const pinch = clamp(W("brows_furrowed") + 0.5 * W("stern_up"));
       const smile = clamp(2.0 * W("mouth_smile") + 0.9 * W("mouth_wry") + 0.5 * W("wry_up") + 2.5 * W("mouth_ee"));
-      f.browUp = up * calmM; f.browPinch = pinch * calmM; f.cheekUp = smile * calmM;
+      const opening = clamp(W("mouth_mid") + W("mouth_eh") + 1.5 * W("mouth_ah") + 0.8 * W("mouth_osoft") + 0.6 * W("mouth_ee"));
+      f.cheekIn = clamp(2 * W("mouth_oo") + 0.7 * W("mouth_osoft")) * calmM;
+      f.jawOpen = opening * calmM;
+      f.browUp = up * calmM; f.browPinch = pinch * calmM; f.cheekUp = clamp(smile + 0.2 * opening) * calmM;
       f.squint = clamp(0.6 * smile + 0.25 * pinch + (inp.state === "thinking" ? 0.15 : 0)) * calmM;
     }
     f.breath = 1 + 0.0028 * Math.sin((2 * Math.PI * t) / breathRate) + 0.0007 * Math.sin((2 * Math.PI * t) / 11.3);
