@@ -11,6 +11,10 @@ export interface Frame {
   shiftX: number; // bust px
   shiftY: number;
   breath: number; // scale multiplier ~1.002
+  /** the head alone, against the still shoulders: tilt (radians) and shift (bust px) */
+  headRoll: number;
+  headX: number;
+  headY: number;
   flicker: number; // ~1 +- 0.03
   lampX: number; // -1..1 lamp swing (changes light direction a touch)
   /** blink progress 0..1: the closed-eye image is wiped down over the eye (a lid), not faded in */
@@ -188,11 +192,23 @@ uniform float u_eyeDark;
 uniform vec2 u_blinkBand;     // lid travel, crop px: open lid top -> closed lid line
 uniform float u_shadeAmt;     // how much the synthetic-depth lighting changes the picture
 uniform vec3 u_tint;
+uniform vec3 u_head;          // head tilt (radians), shift x, y (bust px): the head moves, the shoulders stay
+uniform vec2 u_neck;          // where the head pivots (bust px), about the chin
+uniform float u_edgeY;        // rows below this run off the photograph's sides: feather those sides
 
 vec2 decode(vec2 v) { return (v - 0.5) * 2.0 * u_flowLimit; }
 
 void main() {
   vec2 uv = v_uv;
+  // ---- the head moves on the neck: tilt and shift above the chin, fading out down the neck ----
+  {
+    vec2 p = uv * 1024.0;
+    float h = smoothstep(u_neck.y + 75.0, u_neck.y - 45.0, p.y);
+    float a = -u_head.x * h;
+    vec2 q = p - u_neck - u_head.yz * h;
+    q = vec2(cos(a) * q.x - sin(a) * q.y, sin(a) * q.x + cos(a) * q.y);
+    uv = (q + u_neck) / 1024.0;
+  }
   // ---- 2.5D head turn: shift by depth ----
   float d = texture(u_depth, uv).r;
   vec2 par = vec2(u_yaw * 0.022, -u_pitch * 0.016) * (d - 0.42);
@@ -226,6 +242,12 @@ void main() {
     }
   }
   vec4 b = texture(u_bust, uvp + disp / 1024.0);
+  {
+    // where the photograph's sides cut through the habit, fade them so a smaller figure has no hard edge
+    vec2 p = uvp * 1024.0;
+    float side = smoothstep(0.0, 90.0, p.x) * smoothstep(1024.0, 934.0, p.x);
+    b.a *= mix(1.0, side, smoothstep(u_edgeY - 90.0, u_edgeY + 10.0, p.y));
+  }
   vec3 col = b.rgb;
   if (tot > 1.0) { acc /= tot; tot = 1.0; }
   col = col * (1.0 - tot) + acc;
@@ -465,17 +487,21 @@ export class StageRenderer {
       // keeps a small margin and the chest runs off the bottom instead.
       const over = 1.04;   // a little overscan: the head sway must not uncover an edge
       const edgeY = man.bust.edgeY ?? size[1];
-      const sFull = (0.93 * H) / (size[1] - bb[1]);
+      // ZOOM < 1 pulls back from the face a little: more of the room shows round him (the photograph's cut
+      // sides are feathered in the shader, so a figure narrower than the screen has no hard edge)
+      const ZOOM = 0.86;
+      const sFull = (ZOOM * 0.93 * H) / (size[1] - bb[1]);
       let top: number;
-      if (size[0] * sFull >= over * W) {
-        // tall screen: the whole figure, standing on the bottom edge
-        s = sFull;
+      if (size[0] * sFull >= over * W * ZOOM) {
+        // tall screen: the whole figure, standing on the bottom edge; on a tall, narrow phone not so large
+        // that the face fills the width (the room shows above him instead)
+        s = Math.max(Math.min(sFull, (1.55 * W) / size[0]), (over * W * ZOOM) / size[0]);
         top = H - size[1] * s + 0.012 * H;
       } else {
         // wide, short screen (a phone's face strip): head and shoulders down to just above the rows where the
         // photograph's side edges begin, so only the natural outline shows, never a cut edge.
-        s = Math.max(sFull, (0.94 * H) / (edgeY - bb[1]));
-        top = 0.04 * H - bb[1] * s;
+        s = Math.max(sFull, (0.8 * 0.94 * H) / (edgeY - bb[1]));
+        top = 0.1 * H - bb[1] * s;
       }
       const headTop = top + bb[1] * s;
       if (headTop < 0.035 * H) top += 0.035 * H - headTop;
@@ -550,6 +576,10 @@ export class StageRenderer {
     gl.uniform1f(this.uni(this.progBust, "u_blink"), f.blink);
     gl.uniform1i(this.uni(this.progBust, "u_gazeMask"), this.gazeMask);
     gl.uniform1f(this.uni(this.progBust, "u_eyeDark"), f.eyeDark);
+    gl.uniform3f(this.uni(this.progBust, "u_head"), f.headRoll, f.headX, f.headY);
+    const neck = man.bust.neck ?? [size[0] / 2, size[1] * 0.625];
+    gl.uniform2f(this.uni(this.progBust, "u_neck"), neck[0], neck[1]);
+    gl.uniform1f(this.uni(this.progBust, "u_edgeY"), man.bust.edgeY ?? size[1] + 200);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     // ---- dust ----

@@ -8,7 +8,9 @@ export interface LayerInfo {
 export interface Manifest {
   bust: { file: string; depth: string; size: [number, number]; bbox: [number, number, number, number]; pivot: [number, number];
     /** first row where the figure reaches the side edges of the photograph (a portrait that runs off the frame) */
-    edgeY?: number };
+    edgeY?: number;
+    /** where the head pivots on the neck (bust px); about the chin when absent */
+    neck?: [number, number] };
   crop: { x: number; y: number; w: number; h: number };
   flowLimit: number;
   backdrop: { file: string; size: [number, number] };
