@@ -107,7 +107,6 @@ input[type=text], input[type=password], select, textarea { font-size: 17px; min-
 .btn.icon.stopper .i-mic { display: none; }
 .btn.icon.stopper .i-stop { display: block; }
 .btn.icon.stopper:not(.live) { background: var(--text); border-color: var(--text); color: #fff; }
-#sendBtn { min-height: 48px; padding: 0 20px; }
 .disclaimer { margin: 0; padding: 0 14px 10px; font-size: 12px; color: var(--muted); background: #fcfaf5; }
 
 /* dialogs */
@@ -171,7 +170,6 @@ input[type=text], input[type=password], select, textarea { font-size: 17px; min-
   .ask { padding: 8px; gap: 6px; }
   .ask textarea { min-height: 44px; padding: 10px 12px; }
   .btn.icon { width: 44px; min-height: 44px; }
-  #sendBtn { min-height: 44px; padding: 0 16px; }
   .disclaimer { padding: 0 10px 6px; font-size: 11px; line-height: 1.35; }
   /* keyboard open: a small face strip stays (he is still listening), the rest goes */
   body.kb .portrait { height: 84px; border-radius: 42px 42px 12px 12px; }

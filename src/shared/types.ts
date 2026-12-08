@@ -66,6 +66,8 @@ export interface Settings {
     older: number;
     /** faint unsteadiness of pitch, 0 or 0.5 */
     tremor: number;
+    /** breaths and hesitations in the spoken voice (tts/natural.ts): "off" (default), "breaths", or "full" */
+    natural?: "off" | "breaths" | "full";
     phonon: { voice: string; speed: number; backend?: "auto" | "webgpu" | "cpu" };
     piper: { voiceId: string };
     kokoro: { voice: string; speed: number; dtype: "auto" | "q8" | "q4" | "fp32"; device?: "wasm" | "webgpu" };

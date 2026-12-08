@@ -61,7 +61,7 @@ export class SpeechPipeline {
       const run = async () => {
         if (gen !== this.gen) return;
         try {
-          const p = await this.tts.prepare(it.text, this.abort.signal);
+          const p = await this.tts.prepare(it.text, this.abort.signal, { first: it.idx === 0 });
           if (gen !== this.gen) return;
           it.prep = p;
           if (!p.cached) {

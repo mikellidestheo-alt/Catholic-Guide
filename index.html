@@ -74,9 +74,8 @@
       <div id="notice" class="notice" role="alert" hidden></div>
       <form id="ask" class="ask" autocomplete="off">
         <label for="input" class="sr-only">Your question</label>
-        <textarea id="input" rows="1" placeholder="Ask a question, e.g. What do Catholics believe about life after death?"></textarea>
+        <textarea id="input" rows="1" enterkeyhint="send" placeholder="Ask a question, e.g. What do Catholics believe about life after death?"></textarea>
         <div class="ask-buttons">
-          <button id="sendBtn" type="submit" class="btn primary">Enter</button>
           <button id="micBtn" type="button" class="btn icon" aria-pressed="false" aria-label="Speak your question" title="Speak your question">
             <svg class="i-mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
             <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
@@ -96,6 +95,12 @@
     <input id="code" type="password" autocomplete="off" placeholder="The code your teacher gave you" />
     <label for="voiceSel">Voice</label>
     <select id="voiceSel"></select>
+    <label for="naturalSel">Breaths and hesitations</label>
+    <select id="naturalSel">
+      <option value="off">Off</option>
+      <option value="breaths">Breaths only</option>
+      <option value="full">Breaths and the odd "well…" or "um"</option>
+    </select>
     <label for="lengthSel">Answer length</label>
     <select id="lengthSel">
       <option value="short">Short</option>

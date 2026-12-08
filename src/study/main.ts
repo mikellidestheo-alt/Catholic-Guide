@@ -159,7 +159,16 @@ input.addEventListener("input", grow);
 const narrow = window.matchMedia("(max-width: 599px), (max-height: 500px)");
 const placeholder = () => { input.placeholder = narrow.matches ? "Ask a question…" : "Ask a question, e.g. What do Catholics believe about life after death?"; };
 narrow.addEventListener("change", placeholder); placeholder();
-input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void ask(); } });
+// Pressing Enter (or the keyboard's Send key on a phone or iPad) sends; Shift+Enter starts a new line.
+let shiftEnter = false;
+input.addEventListener("keydown", (e) => {
+  shiftEnter = e.key === "Enter" && e.shiftKey;
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); void ask(); }
+});
+// Some Android keyboards don't report the key itself, only the new line it would add: catch that too.
+input.addEventListener("beforeinput", (e) => {
+  if ((e.inputType === "insertLineBreak" || e.inputType === "insertParagraph") && !shiftEnter) { e.preventDefault(); void ask(); }
+});
 window.addEventListener("keydown", (e) => { if (e.key === "Escape" && tutor.busy) tutor.stop(); });
 
 // microphone (Chrome, Edge and Safari on iPad; the iPad keyboard's own dictation key always works too)
@@ -265,6 +274,7 @@ function openSettings() {
   voiceSel.value = settings.voice.provider === "none" ? "none" : `phonon:${settings.voice.phonon.voice}`;
   if (!voiceSel.value) voiceSel.value = "phonon:Hugh";
   $<HTMLSelectElement>("lengthSel").value = tutor.length;
+  $<HTMLSelectElement>("naturalSel").value = settings.voice.natural ?? "off";
   $<HTMLInputElement>("subsChk").checked = settings.subtitles;
   $("settingsInfo").textContent = !llm.canUseClaude
     ? "Practice mode: this copy of the page is not connected to Claude yet, so the answers are canned examples."
@@ -283,6 +293,7 @@ dlg.addEventListener("close", () => {
   if (v === "none") next.voice.provider = "none";
   else { next.voice.provider = "phonon"; next.voice.phonon.voice = v.split(":")[1]; }
   next.subtitles = $<HTMLInputElement>("subsChk").checked;
+  next.voice.natural = $<HTMLSelectElement>("naturalSel").value as Settings["voice"]["natural"];
   tutor.length = $<HTMLSelectElement>("lengthSel").value as ReplyLength; savePrefs();
   settings = next; saveSettings(settings); tts.update(settings);
   stage?.apply({ t: "subtitles", on: settings.subtitles });
