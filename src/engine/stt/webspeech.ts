@@ -2,6 +2,8 @@
 export interface SttHandlers {
   onInterim(text: string): void;
   onError(kind: "denied" | "no-speech" | "unsupported" | "network" | "other", message: string): void;
+  /** Recognition ended by itself (silence, or the browser's own time limit), not through stop(). */
+  onEnd?(text: string): void;
 }
 
 type Rec = SpeechRecognition;
@@ -54,7 +56,7 @@ export class WebSpeechStt {
     rec.onend = () => {
       this.active = false;
       const text = (this.finals.join(" ") + " " + this.interim).replace(/\s+/g, " ").trim();
-      this.resolveEnd?.(text); this.resolveEnd = null;
+      if (this.resolveEnd) { this.resolveEnd(text); this.resolveEnd = null; } else this.h.onEnd?.(text);
     };
     try { rec.start(); this.rec = rec; this.active = true; return true; }
     catch { this.h.onError("other", "Could not start the microphone."); return false; }
@@ -71,5 +73,5 @@ export class WebSpeechStt {
       try { this.rec!.stop(); } catch { /* already stopped */ }
     });
   }
-  abort() { try { this.rec?.abort(); } catch { /* ignore */ } this.active = false; }
+  abort() { const r = this.rec; this.rec = null; this.active = false; this.resolveEnd = null; if (r) { r.onend = null; try { r.abort(); } catch { /* ignore */ } } }
 }

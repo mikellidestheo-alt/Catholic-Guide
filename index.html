@@ -38,6 +38,10 @@
         <canvas id="stage" aria-hidden="true"></canvas>
         <div id="subtitle" class="subtitle" aria-hidden="true"></div>
         <div id="stateBadge" class="state-badge" role="status" aria-live="polite"></div>
+        <button id="fullBtn" type="button" class="portrait-btn" aria-pressed="false" aria-label="Full screen" title="Full screen">
+          <svg class="i-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3H4Zm11-5h5v5h-2V6h-3V4ZM6 15v3h3v2H4v-5h2Zm12 0h2v5h-5v-2h3v-3Z"/></svg>
+          <svg class="i-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h2v5H4V7h3V4Zm8 0h2v3h3v2h-5V4ZM4 15h5v5H7v-3H4v-2Zm11 0h5v2h-3v3h-2v-5Z"/></svg>
+        </button>
         <div id="voiceLoad" class="voice-load" hidden>
           <span id="voiceLoadText">Loading the voice…</span>
           <span class="bar"><span id="voiceLoadBar"></span></span>
@@ -58,7 +62,6 @@
 
         <div class="row tools">
           <button id="voiceBtn" type="button" class="btn small toggle" aria-pressed="true">Voice on</button>
-          <button id="stopBtn" type="button" class="btn small" disabled>Stop</button>
           <button id="helpBtn" type="button" class="btn small ghost">How to use</button>
         </div>
         </div>
@@ -71,13 +74,12 @@
       <div id="notice" class="notice" role="alert" hidden></div>
       <form id="ask" class="ask" autocomplete="off">
         <label for="input" class="sr-only">Your question</label>
-        <textarea id="input" rows="1" placeholder="Ask a question, e.g. What do Catholics believe about life after death?"></textarea>
+        <textarea id="input" rows="1" enterkeyhint="send" placeholder="Ask a question, e.g. What do Catholics believe about life after death?"></textarea>
         <div class="ask-buttons">
-          <button id="micBtn" type="button" class="btn icon" aria-pressed="false" title="Speak your question">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
-            <span class="sr-only">Microphone</span>
+          <button id="micBtn" type="button" class="btn icon" aria-pressed="false" aria-label="Speak your question" title="Speak your question">
+            <svg class="i-mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+            <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
           </button>
-          <button id="sendBtn" type="submit" class="btn primary">Ask</button>
         </div>
       </form>
       <p class="disclaimer short">An AI study guide: it can make mistakes. Check with your teacher.</p>
@@ -93,6 +95,12 @@
     <input id="code" type="password" autocomplete="off" placeholder="The code your teacher gave you" />
     <label for="voiceSel">Voice</label>
     <select id="voiceSel"></select>
+    <label for="naturalSel">Breaths and hesitations</label>
+    <select id="naturalSel">
+      <option value="off">Off</option>
+      <option value="breaths">Breaths only</option>
+      <option value="full">Breaths and the odd "well…" or "um"</option>
+    </select>
     <label for="lengthSel">Answer length</label>
     <select id="lengthSel">
       <option value="short">Short</option>

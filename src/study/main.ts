@@ -132,6 +132,7 @@ async function loadVoice() {
 // ───────── asking ─────────
 const input = $<HTMLTextAreaElement>("input");
 async function ask(fromSpeech = false) {
+  if (listening && !fromSpeech) { listening = false; stt.abort(); tutor.listeningStopped(); }
   const text = input.value.trim();
   if (!text) return;
   window.clearTimeout(typingTimer);
@@ -158,8 +159,16 @@ input.addEventListener("input", grow);
 const narrow = window.matchMedia("(max-width: 599px), (max-height: 500px)");
 const placeholder = () => { input.placeholder = narrow.matches ? "Ask a question…" : "Ask a question, e.g. What do Catholics believe about life after death?"; };
 narrow.addEventListener("change", placeholder); placeholder();
-input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void ask(); } });
-$("stopBtn").addEventListener("click", () => tutor.stop());
+// Pressing Enter (or the keyboard's Send key on a phone or iPad) sends; Shift+Enter starts a new line.
+let shiftEnter = false;
+input.addEventListener("keydown", (e) => {
+  shiftEnter = e.key === "Enter" && e.shiftKey;
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); void ask(); }
+});
+// Some Android keyboards don't report the key itself, only the new line it would add: catch that too.
+input.addEventListener("beforeinput", (e) => {
+  if ((e.inputType === "insertLineBreak" || e.inputType === "insertParagraph") && !shiftEnter) { e.preventDefault(); void ask(); }
+});
 window.addEventListener("keydown", (e) => { if (e.key === "Escape" && tutor.busy) tutor.stop(); });
 
 // microphone (Chrome, Edge and Safari on iPad; the iPad keyboard's own dictation key always works too)
@@ -167,25 +176,62 @@ let listening = false;
 const stt = new WebSpeechStt(settings.speech.lang, {
   onInterim: (t) => { if (listening) input.value = t; },
   onError: (_kind, msg) => tutor.say("warn", msg),
+  // The browser stopped listening by itself (a pause, or its time limit): send what was heard.
+  onEnd: (text) => { if (listening) void finishListening(text); },
 });
 const micBtn = $<HTMLButtonElement>("micBtn");
-if (!stt.supported) { micBtn.disabled = true; micBtn.title = "Speaking isn't available in this browser. Use the microphone key on the keyboard, or type."; }
-else micBtn.title = "Speak your question";
-micBtn.addEventListener("click", async () => {
+async function finishListening(heard?: string) {
+  listening = false;
+  const text = heard ?? await stt.stop();
+  stt.abort(); // make sure the microphone is really off before he answers
+  tutor.listeningStopped(); render();
+  if (!text.trim()) { tutor.say("info", "I didn't hear anything. Try again, or type your question."); return; }
+  input.value = text;
+  void ask(true);
+}
+// One button: the microphone to speak; while listening or while he is answering it shows a square, and
+// pressing it then finishes the question or stops him.
+micBtn.addEventListener("click", () => {
   unlock();
-  if (!listening) {
-    if (tutor.busy) tutor.stop();
-    if (!stt.start()) return;
-    listening = true; input.value = ""; tutor.listeningStarted(); render();
-  } else {
-    listening = false;
-    const text = await stt.stop();
-    tutor.listeningStopped(); render();
-    if (!text.trim()) { tutor.say("info", "I didn't hear anything. Try again, or type your question."); return; }
-    input.value = text;
-    void ask(true);
-  }
+  if (listening) { void finishListening(); return; }
+  if (tutor.busy) { tutor.stop(); return; }
+  if (!stt.supported) { tutor.say("info", "Speaking isn't available in this browser. Use the microphone key on the keyboard, or type."); return; }
+  if (!stt.start()) return;
+  listening = true; input.value = ""; tutor.listeningStarted(); render();
 });
+
+// ───────── full screen: Brother Anselm large, the conversation under (or beside) him ─────────
+{
+  const fullBtn = $<HTMLButtonElement>("fullBtn");
+  const de = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
+  const doc = document as Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => Promise<void> | void };
+  const fsEl = () => doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+  let viaApi = false;
+  const setFull = (on: boolean) => {
+    document.body.classList.toggle("immersive", on);
+    fullBtn.setAttribute("aria-pressed", String(on));
+    const label = on ? "Leave full screen" : "Full screen";
+    fullBtn.setAttribute("aria-label", label); fullBtn.title = label;
+    const log = document.getElementById("log"); if (log) requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+  };
+  fullBtn.addEventListener("click", async () => {
+    unlock();
+    const on = !document.body.classList.contains("immersive");
+    setFull(on);
+    // The browser's own full screen hides its address bar too (Android, iPad, laptops). iPhone Safari has none
+    // for pages: there the layout alone fills the screen, and "Add to Home Screen" hides the address bar.
+    try {
+      if (on && !fsEl()) {
+        const r = de.requestFullscreen ? de.requestFullscreen({ navigationUI: "hide" }) : de.webkitRequestFullscreen?.();
+        viaApi = !!(de.requestFullscreen || de.webkitRequestFullscreen); await r;
+      } else if (!on && fsEl()) { viaApi = false; await (doc.exitFullscreen ? doc.exitFullscreen() : doc.webkitExitFullscreen?.()); }
+    } catch { viaApi = false; }
+  });
+  // Leaving the browser's full screen (Esc, the back gesture) leaves this mode too.
+  const onFs = () => { if (!fsEl() && viaApi) { viaApi = false; setFull(false); } };
+  document.addEventListener("fullscreenchange", onFs);
+  document.addEventListener("webkitfullscreenchange", onFs);
+}
 
 // ───────── topic, mode, voice ─────────
 const topicSel = $<HTMLSelectElement>("topic");
@@ -228,6 +274,7 @@ function openSettings() {
   voiceSel.value = settings.voice.provider === "none" ? "none" : `phonon:${settings.voice.phonon.voice}`;
   if (!voiceSel.value) voiceSel.value = "phonon:Hugh";
   $<HTMLSelectElement>("lengthSel").value = tutor.length;
+  $<HTMLSelectElement>("naturalSel").value = settings.voice.natural ?? "off";
   $<HTMLInputElement>("subsChk").checked = settings.subtitles;
   $("settingsInfo").textContent = !llm.canUseClaude
     ? "Practice mode: this copy of the page is not connected to Claude yet, so the answers are canned examples."
@@ -246,6 +293,7 @@ dlg.addEventListener("close", () => {
   if (v === "none") next.voice.provider = "none";
   else { next.voice.provider = "phonon"; next.voice.phonon.voice = v.split(":")[1]; }
   next.subtitles = $<HTMLInputElement>("subsChk").checked;
+  next.voice.natural = $<HTMLSelectElement>("naturalSel").value as Settings["voice"]["natural"];
   tutor.length = $<HTMLSelectElement>("lengthSel").value as ReplyLength; savePrefs();
   settings = next; saveSettings(settings); tts.update(settings);
   stage?.apply({ t: "subtitles", on: settings.subtitles });
@@ -290,9 +338,13 @@ function render() {
   const vb = $<HTMLButtonElement>("voiceBtn");
   vb.setAttribute("aria-pressed", String(voiceOn));
   vb.textContent = voiceLoading ? "Voice loading…" : voiceOn ? "Voice on" : "Voice off";
-  $<HTMLButtonElement>("stopBtn").disabled = !tutor.busy;
+  if (listening && tutor.busy) { listening = false; stt.abort(); } // never listen while he is answering
+  const stopper = listening || tutor.busy;
   micBtn.setAttribute("aria-pressed", String(listening));
   micBtn.classList.toggle("live", listening);
+  micBtn.classList.toggle("stopper", stopper);
+  const micLabel = listening ? "Finish speaking and send" : tutor.busy ? "Stop" : stt.supported ? "Speak your question" : "Speaking isn't available in this browser";
+  micBtn.setAttribute("aria-label", micLabel); micBtn.title = micLabel;
   const badge = $("stateBadge");
   badge.textContent = tutor.waitingForVoice && tutor.state !== "idle" ? "Getting the voice ready…" : STATE_TEXT[tutor.state] ?? "";
   badge.hidden = !badge.textContent;

@@ -102,7 +102,11 @@ input[type=text], input[type=password], select, textarea { font-size: 17px; min-
 .btn.icon svg { width: 22px; height: 22px; fill: currentColor; }
 .btn.icon.live { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1.4s infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(163,58,47,.2); } }
-#sendBtn { min-height: 48px; padding: 0 20px; }
+/* the microphone turns into a square stop while listening or while he answers */
+.btn.icon .i-stop { display: none; }
+.btn.icon.stopper .i-mic { display: none; }
+.btn.icon.stopper .i-stop { display: block; }
+.btn.icon.stopper:not(.live) { background: var(--text); border-color: var(--text); color: #fff; }
 .disclaimer { margin: 0; padding: 0 14px 10px; font-size: 12px; color: var(--muted); background: #fcfaf5; }
 
 /* dialogs */
@@ -166,7 +170,6 @@ input[type=text], input[type=password], select, textarea { font-size: 17px; min-
   .ask { padding: 8px; gap: 6px; }
   .ask textarea { min-height: 44px; padding: 10px 12px; }
   .btn.icon { width: 44px; min-height: 44px; }
-  #sendBtn { min-height: 44px; padding: 0 16px; }
   .disclaimer { padding: 0 10px 6px; font-size: 11px; line-height: 1.35; }
   /* keyboard open: a small face strip stays (he is still listening), the rest goes */
   body.kb .portrait { height: 84px; border-radius: 42px 42px 12px 12px; }
@@ -197,6 +200,32 @@ input[type=text], input[type=password], select, textarea { font-size: 17px; min-
   .log { padding: 10px; }
   .ask { padding: 6px 8px; }
   body.kb .portrait { min-height: 0; }
+}
+
+/* full-screen button on the portrait */
+.portrait-btn { position: absolute; bottom: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center;
+  background: rgba(20,27,46,.55); color: #e9eefb; cursor: pointer; backdrop-filter: blur(4px); z-index: 2; }
+.portrait-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.portrait-btn .i-exit, body.immersive .portrait-btn .i-enter { display: none; }
+body.immersive .portrait-btn .i-exit { display: block; }
+@media (hover: hover) { .portrait-btn:hover { background: rgba(20,27,46,.8); } }
+/* bottom corner: the round top of the arch would clip it; subtitles and the voice bar keep clear of it */
+.portrait .subtitle { left: 56px; right: 56px; }
+.portrait .voice-load { right: 60px; }
+@media (max-width: 599px) { .portrait-btn { bottom: 8px; right: 8px; width: 40px; height: 40px; } }
+
+/* Full screen: the header and controls go; Brother Anselm fills most of the screen and the conversation and
+   text box sit under him (upright) or beside him (sideways). */
+body.immersive .app { max-width: none; }
+body.immersive .top, body.immersive .controls, body.immersive .disclaimer { display: none; }
+body.immersive .layout { grid-template-columns: 1fr; grid-template-rows: minmax(0, 60fr) minmax(0, 40fr); gap: 8px; padding: 8px 0; }
+body.immersive .side { flex-direction: column; min-height: 0; }
+body.immersive .portrait { flex: 1 1 auto; width: 100%; height: auto; min-height: 0; max-height: none; aspect-ratio: auto; border-radius: 18px;
+  box-shadow: 0 12px 28px -16px rgba(20,27,46,.55); }
+body.immersive .portrait-btn { top: 12px; bottom: auto; right: 12px; }
+body.immersive.kb .layout { grid-template-rows: minmax(0, 28fr) minmax(0, 72fr); }
+@media (orientation: landscape) {
+  body.immersive .layout, body.immersive.kb .layout { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); grid-template-rows: minmax(0, 1fr); }
 }
 
 /* the on-screen keyboard is open: make room for the conversation and the text box */

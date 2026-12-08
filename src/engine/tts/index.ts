@@ -3,6 +3,7 @@ import type { VisemeTrack } from "../../shared/bus.ts";
 import { applyPronunciations, type PronunciationMap } from "../../shared/pronounce.ts";
 import { computeVisemeTrack } from "../lipsync.ts";
 import { applyVoiceFx } from "./voicefx.ts";
+import { hesitate, withBreath } from "./natural.ts";
 import { AudioCache, hashKey } from "./cache.ts";
 import { BrowserProvider } from "./browser.ts";
 import { AzureProvider } from "./azure.ts";
@@ -94,26 +95,31 @@ export class TtsEngine {
     return applyPronunciations(text, map);
   }
 
-  /** Synthesises one sentence (or loads it from the cache) and builds its mouth track. */
-  async prepare(text: string, signal?: AbortSignal): Promise<Prepared> {
+  /**
+   * Synthesises one sentence (or loads it from the cache) and builds its mouth track. `ctx` marks a sentence of
+   * a reply, which may get breaths and hesitations (Settings); without it the sentence is spoken as written.
+   */
+  async prepare(text: string, signal?: AbortSignal, ctx?: { first: boolean }): Promise<Prepared> {
     const a = this.active;
     if (a.kind !== "pcm") throw new Error("This voice plays directly in the browser");
     if (!a.ready) await this.init(() => {});
-    const spoken = this.respell(text);
+    const natural = ctx ? this.settings.voice.natural ?? "off" : "off";
+    const spoken = this.respell(hesitate(text, natural, !!ctx?.first));
     const key = await hashKey(a.cacheKey() + "|" + spoken);
     const t0 = performance.now();
     const hit = await this.cache.get_(key);
-    if (hit) {
-      // the cache keeps the plain voice; the deeper/older treatment is applied each time
-      const pcm = this.fx(hit.pcm, hit.sampleRate);
-      return { pcm, sampleRate: hit.sampleRate, track: computeVisemeTrack(pcm, hit.sampleRate, { text, charTimes: hit.charTimes }), cached: true, ms: performance.now() - t0 };
-    }
+    // The cache keeps the plain voice; the deeper/older treatment and the breath are added each time.
+    // Lip-sync follows the *spoken* vowels when we know them (respelled names), else the written text.
+    const finish = (raw: Float32Array, sr: number, charTimes: { start: number[]; end: number[] } | undefined, cached: boolean): Prepared => {
+      const b = withBreath(this.fx(raw, sr), sr, text, natural, !!ctx?.first);
+      const ct = charTimes && b.lead ? { start: charTimes.start.map((t) => t + b.lead), end: charTimes.end.map((t) => t + b.lead) } : charTimes;
+      return { pcm: b.pcm, sampleRate: sr, track: computeVisemeTrack(b.pcm, sr, { text: spoken, charTimes: ct }), cached, ms: performance.now() - t0 };
+    };
+    if (hit) return finish(hit.pcm, hit.sampleRate, hit.charTimes, true);
     const r = await a.synth(spoken, signal);
     // keep a private copy for the cache (the PCM is also posted to the projector)
     void this.cache.put(key, { pcm: r.pcm.slice(), sampleRate: r.sampleRate, charTimes: r.charTimes });
-    // Lip-sync follows the *spoken* vowels when we know them (respelled names), else the written text.
-    const pcm = this.fx(r.pcm, r.sampleRate);
-    return { pcm, sampleRate: r.sampleRate, track: computeVisemeTrack(pcm, r.sampleRate, { text: spoken, charTimes: r.charTimes }), cached: false, ms: performance.now() - t0 };
+    return finish(r.pcm, r.sampleRate, r.charTimes, false);
   }
 
   /** The "deeper, older voice" setting, applied after synthesis (and after the cache). */
