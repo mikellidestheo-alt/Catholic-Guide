@@ -272,16 +272,6 @@ document.querySelectorAll<HTMLButtonElement>(".mode").forEach((b) => b.addEventL
   if ((m === "quiz" || m === "exam") && was !== m) { unlock(); void loadVoice(); void tutor.startMode(m); }
 }));
 
-$("voiceBtn").addEventListener("click", () => {
-  if (settings.voice.provider === "none") { openSettings(); return; }
-  voiceOn = !voiceOn;
-  localStorage.setItem(VOICE_KEY, voiceOn ? "1" : "0");
-  if (!voiceOn && tutor.state === "speaking") tutor.stop();
-  unlock();
-  void loadVoice();
-  render();
-});
-$("helpBtn").addEventListener("click", () => { unlock(); void loadVoice(); tutor.setLine("help"); });
 $("newBtn").addEventListener("click", () => {
   if (session.entries.length && !confirm("Start a new conversation? This one will be cleared from this device.")) return;
   tutor.stop(); session.clear(); tutor.setLine("greeting");
@@ -446,9 +436,6 @@ function render() {
   document.title = `${characterName} — IGCSE RS revision`;
   $("practiceChip").hidden = !llm.practice;
   document.querySelectorAll<HTMLButtonElement>(".mode").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.mode === tutor.mode)));
-  const vb = $<HTMLButtonElement>("voiceBtn");
-  vb.setAttribute("aria-pressed", String(voiceOn));
-  vb.textContent = voiceLoading ? "Voice loading…" : voiceOn ? "Voice on" : "Voice off";
   if (listening && tutor.busy) { listening = false; stt.abort(); } // never listen while he is answering
   ambience.setSpeaking(tutor.state === "speaking");
   const stopper = listening || tutor.busy;
