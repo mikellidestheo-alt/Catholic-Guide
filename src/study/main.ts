@@ -69,7 +69,10 @@ async function startStage() {
 // Browsers only allow sound after the student has touched the page.
 const unlock = () => { void stage?.unlockAudio().catch(() => {}); };
 // Not "once": iPadOS suspends audio when the app is backgrounded, so every tap re-checks it (cheap when running).
-window.addEventListener("pointerdown", unlock);
+// A drop-down is left alone: work done while its menu opens (starting audio, restyling the page) makes desktop
+// browsers close the menu straight away, so it only stayed open while the button was held.
+window.addEventListener("pointerdown", (e) => { if (!(e.target as Element | null)?.closest?.("select")) unlock(); });
+document.addEventListener("change", (e) => { if ((e.target as Element).tagName === "SELECT") unlock(); });
 window.addEventListener("keydown", unlock, { once: true });
 
 // ───────── iPad: fit the page to the visible area (the keyboard shrinks it) ─────────
@@ -77,10 +80,10 @@ window.addEventListener("keydown", unlock, { once: true });
   const vv = window.visualViewport;
   // The tallest the screen has been in this orientation: Android shrinks the whole window for the keyboard
   // (interactive-widget=resizes-content), iOS only the visual viewport, so compare with that, not innerHeight.
-  let tallest = 0, orient = "";
+  let tallest = 0, orient = "", lastH = -1;
   const fit = () => {
     const h = vv ? vv.height : window.innerHeight;
-    document.documentElement.style.setProperty("--vvh", `${Math.round(h)}px`);
+    if (Math.round(h) !== lastH) { lastH = Math.round(h); document.documentElement.style.setProperty("--vvh", `${lastH}px`); }
     const o = window.innerWidth > window.innerHeight + 140 ? "l" : "p";
     if (o !== orient) { orient = o; tallest = 0; }
     tallest = Math.max(tallest, window.innerHeight, h);
@@ -95,8 +98,10 @@ window.addEventListener("keydown", unlock, { once: true });
   vv?.addEventListener("resize", fit);
   vv?.addEventListener("scroll", fit);
   window.addEventListener("orientationchange", () => setTimeout(fit, 300));
-  document.addEventListener("focusin", () => setTimeout(fit, 50));
-  document.addEventListener("focusout", () => setTimeout(fit, 50));
+  // Only typing fields bring up a keyboard; leave drop-downs and buttons alone while they are in use.
+  const typing = (e: FocusEvent) => { if ((e.target as Element | null)?.tagName === "TEXTAREA") setTimeout(fit, 50); };
+  document.addEventListener("focusin", typing);
+  document.addEventListener("focusout", typing);
   fit();
 }
 
