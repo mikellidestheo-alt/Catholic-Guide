@@ -223,6 +223,30 @@ body.immersive .side { flex-direction: column; min-height: 0; }
 body.immersive .portrait { flex: 1 1 auto; width: 100%; height: auto; min-height: 0; max-height: none; aspect-ratio: auto; border-radius: 18px;
   box-shadow: 0 12px 28px -16px rgba(20,27,46,.55); }
 body.immersive .portrait-btn { top: 12px; bottom: auto; right: 12px; }
+/* step 1 also offers the second step, "face only", beside the exit button */
+.face-btn { display: none; }
+body.immersive .face-btn { display: grid; top: 12px; bottom: auto; right: 64px; }
+body.face-only .face-btn { display: none; }
+
+/* Step 2, face only: his face fills the screen; only the microphone (also the stop button) floats over it. */
+body.face-only .app { max-width: none; padding: 0; }
+body.immersive.face-only .layout { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); padding: 0; gap: 0; }
+body.face-only .portrait { border-radius: 0; box-shadow: none; }
+body.face-only .portrait-btn { top: calc(env(safe-area-inset-top) + 12px); right: calc(env(safe-area-inset-right) + 12px); }
+body.face-only .chat { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 3;
+  background: none; border: 0; border-radius: 0; overflow: visible; pointer-events: none; align-items: center; }
+body.face-only .log, body.face-only .ask textarea, body.face-only .disclaimer { display: none; }
+body.face-only .notice { pointer-events: auto; margin: 0 16px 14px; max-width: 520px; }
+body.face-only .ask { background: none; border: 0; padding: 0; justify-content: center; }
+body.face-only .ask-buttons { pointer-events: auto; }
+body.face-only #micBtn { width: 76px; height: 76px; min-height: 76px; border-radius: 50%; border-width: 2px;
+  box-shadow: 0 10px 30px -8px rgba(0,0,0,.6); background: rgba(255,253,248,.92); }
+body.face-only #micBtn svg { width: 32px; height: 32px; }
+body.face-only #micBtn.stopper:not(.live) { background: var(--text); color: #fff; }
+body.face-only #micBtn.live { background: var(--danger); color: #fff; }
+body.face-only .subtitle { bottom: calc(env(safe-area-inset-bottom) + 120px); }
+body.face-only .state-badge { top: calc(env(safe-area-inset-top) + 20px); }
+
 body.immersive.kb .layout { grid-template-rows: minmax(0, 28fr) minmax(0, 72fr); }
 @media (orientation: landscape) {
   body.immersive .layout, body.immersive.kb .layout { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); grid-template-rows: minmax(0, 1fr); }

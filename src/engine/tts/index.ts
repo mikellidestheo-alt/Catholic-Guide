@@ -3,7 +3,7 @@ import type { VisemeTrack } from "../../shared/bus.ts";
 import { applyPronunciations, type PronunciationMap } from "../../shared/pronounce.ts";
 import { computeVisemeTrack } from "../lipsync.ts";
 import { applyVoiceFx } from "./voicefx.ts";
-import { hesitate, withBreath } from "./natural.ts";
+import { hesitate } from "./natural.ts";
 import { AudioCache, hashKey } from "./cache.ts";
 import { BrowserProvider } from "./browser.ts";
 import { AzureProvider } from "./azure.ts";
@@ -97,7 +97,7 @@ export class TtsEngine {
 
   /**
    * Synthesises one sentence (or loads it from the cache) and builds its mouth track. `ctx` marks a sentence of
-   * a reply, which may get breaths and hesitations (Settings); without it the sentence is spoken as written.
+   * a reply, which may get hesitations (Settings); without it the sentence is spoken as written.
    */
   async prepare(text: string, signal?: AbortSignal, ctx?: { first: boolean }): Promise<Prepared> {
     const a = this.active;
@@ -108,12 +108,11 @@ export class TtsEngine {
     const key = await hashKey(a.cacheKey() + "|" + spoken);
     const t0 = performance.now();
     const hit = await this.cache.get_(key);
-    // The cache keeps the plain voice; the deeper/older treatment and the breath are added each time.
+    // The cache keeps the plain voice; the deeper/older treatment is applied each time.
     // Lip-sync follows the *spoken* vowels when we know them (respelled names), else the written text.
     const finish = (raw: Float32Array, sr: number, charTimes: { start: number[]; end: number[] } | undefined, cached: boolean): Prepared => {
-      const b = withBreath(this.fx(raw, sr), sr, text, natural, !!ctx?.first);
-      const ct = charTimes && b.lead ? { start: charTimes.start.map((t) => t + b.lead), end: charTimes.end.map((t) => t + b.lead) } : charTimes;
-      return { pcm: b.pcm, sampleRate: sr, track: computeVisemeTrack(b.pcm, sr, { text: spoken, charTimes: ct }), cached, ms: performance.now() - t0 };
+      const pcm = this.fx(raw, sr);
+      return { pcm, sampleRate: sr, track: computeVisemeTrack(pcm, sr, { text: spoken, charTimes }), cached, ms: performance.now() - t0 };
     };
     if (hit) return finish(hit.pcm, hit.sampleRate, hit.charTimes, true);
     const r = await a.synth(spoken, signal);

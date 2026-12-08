@@ -38,6 +38,9 @@
         <canvas id="stage" aria-hidden="true"></canvas>
         <div id="subtitle" class="subtitle" aria-hidden="true"></div>
         <div id="stateBadge" class="state-badge" role="status" aria-live="polite"></div>
+        <button id="faceBtn" type="button" class="portrait-btn face-btn" aria-label="Face only: full screen with just the microphone" title="Face only">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v2H5v5H3V3Zm11 0h7v7h-2V5h-5V3ZM5 14v5h5v2H3v-7h2Zm14 0h2v7h-7v-2h5v-5Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
         <button id="fullBtn" type="button" class="portrait-btn" aria-pressed="false" aria-label="Full screen" title="Full screen">
           <svg class="i-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3H4Zm11-5h5v5h-2V6h-3V4ZM6 15v3h3v2H4v-5h2Zm12 0h2v5h-5v-2h3v-3Z"/></svg>
           <svg class="i-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h2v5H4V7h3V4Zm8 0h2v3h3v2h-5V4ZM4 15h5v5H7v-3H4v-2Zm11 0h5v2h-3v3h-2v-5Z"/></svg>
@@ -95,11 +98,10 @@
     <input id="code" type="password" autocomplete="off" placeholder="The code your teacher gave you" />
     <label for="voiceSel">Voice</label>
     <select id="voiceSel"></select>
-    <label for="naturalSel">Breaths and hesitations</label>
+    <label for="naturalSel">Hesitations</label>
     <select id="naturalSel">
       <option value="off">Off</option>
-      <option value="breaths">Breaths only</option>
-      <option value="full">Breaths and the odd "well…" or "um"</option>
+      <option value="full">The odd "well…", "hmmm" or "um"</option>
     </select>
     <label for="lengthSel">Answer length</label>
     <select id="lengthSel">

@@ -200,35 +200,46 @@ micBtn.addEventListener("click", () => {
   listening = true; input.value = ""; tutor.listeningStarted(); render();
 });
 
-// ───────── full screen: Brother Anselm large, the conversation under (or beside) him ─────────
+// ───────── full screen, in two steps ─────────
+// Step 1: Brother Anselm large, the conversation and text box under (or beside) him.
+// Step 2 ("face only"): nothing but his face and the microphone button (which is also the stop button).
 {
   const fullBtn = $<HTMLButtonElement>("fullBtn");
+  const faceBtn = $<HTMLButtonElement>("faceBtn");
   const de = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
   const doc = document as Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => Promise<void> | void };
   const fsEl = () => doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
   let viaApi = false;
-  const setFull = (on: boolean) => {
-    document.body.classList.toggle("immersive", on);
-    fullBtn.setAttribute("aria-pressed", String(on));
-    const label = on ? "Leave full screen" : "Full screen";
+  let step = 0; // 0 normal, 1 full screen, 2 face only
+  const setStep = (n: number) => {
+    step = n;
+    document.body.classList.toggle("immersive", n >= 1);
+    document.body.classList.toggle("face-only", n === 2);
+    if (n === 2) input.blur();
+    fullBtn.setAttribute("aria-pressed", String(n >= 1));
+    const label = n === 0 ? "Full screen" : n === 1 ? "Leave full screen" : "Show the conversation again";
     fullBtn.setAttribute("aria-label", label); fullBtn.title = label;
     const log = document.getElementById("log"); if (log) requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
   };
-  fullBtn.addEventListener("click", async () => {
-    unlock();
-    const on = !document.body.classList.contains("immersive");
-    setFull(on);
-    // The browser's own full screen hides its address bar too (Android, iPad, laptops). iPhone Safari has none
-    // for pages: there the layout alone fills the screen, and "Add to Home Screen" hides the address bar.
+  // The browser's own full screen hides its address bar too (Android, iPad, laptops). iPhone Safari has none
+  // for pages: there the layout alone fills the screen, and "Add to Home Screen" hides the address bar.
+  const browserFull = async (on: boolean) => {
     try {
       if (on && !fsEl()) {
         const r = de.requestFullscreen ? de.requestFullscreen({ navigationUI: "hide" }) : de.webkitRequestFullscreen?.();
         viaApi = !!(de.requestFullscreen || de.webkitRequestFullscreen); await r;
       } else if (!on && fsEl()) { viaApi = false; await (doc.exitFullscreen ? doc.exitFullscreen() : doc.webkitExitFullscreen?.()); }
     } catch { viaApi = false; }
+  };
+  fullBtn.addEventListener("click", () => {
+    unlock();
+    if (step === 0) { setStep(1); void browserFull(true); }
+    else if (step === 1) { setStep(0); void browserFull(false); }
+    else setStep(1); // from face only, one step back
   });
-  // Leaving the browser's full screen (Esc, the back gesture) leaves this mode too.
-  const onFs = () => { if (!fsEl() && viaApi) { viaApi = false; setFull(false); } };
+  faceBtn.addEventListener("click", () => { unlock(); setStep(2); void browserFull(true); });
+  // Leaving the browser's full screen (Esc, the back gesture) leaves both steps.
+  const onFs = () => { if (!fsEl() && viaApi) { viaApi = false; setStep(0); } };
   document.addEventListener("fullscreenchange", onFs);
   document.addEventListener("webkitfullscreenchange", onFs);
 }
@@ -274,7 +285,7 @@ function openSettings() {
   voiceSel.value = settings.voice.provider === "none" ? "none" : `phonon:${settings.voice.phonon.voice}`;
   if (!voiceSel.value) voiceSel.value = "phonon:Hugh";
   $<HTMLSelectElement>("lengthSel").value = tutor.length;
-  $<HTMLSelectElement>("naturalSel").value = settings.voice.natural ?? "off";
+  $<HTMLSelectElement>("naturalSel").value = settings.voice.natural === "full" ? "full" : "off";
   $<HTMLInputElement>("subsChk").checked = settings.subtitles;
   $("settingsInfo").textContent = !llm.canUseClaude
     ? "Practice mode: this copy of the page is not connected to Claude yet, so the answers are canned examples."
