@@ -260,3 +260,9 @@ body.kb .controls, body.kb .top .sub, body.kb .disclaimer { display: none; }
 @media (orientation: landscape) { body.kb .top { padding: 6px 0 4px; } }
 
 @media (prefers-reduced-motion: reduce) { .log { scroll-behavior: auto; } }
+
+/* Settings: voice drop-down with a "Hear it" button beside it */
+.voice-pick { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+.voice-pick select { flex: 1; min-width: 0; }
+.voice-pick .btn { flex: none; }
+#voiceHint:empty { display: none; }
