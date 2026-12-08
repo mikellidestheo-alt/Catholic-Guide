@@ -5,8 +5,8 @@
  * the Settings checkbox and the few `ambience` lines in main.ts.
  */
 const FILE = "audio/ambience.mp3";
-const LEVEL = 0.3;       // the file is normalised to about -26 dBFS: this is about -36 dBFS in the room
-const DUCKED = 0.13;     // while he speaks
+const LEVEL = 0.1;       // the file is normalised to about -26 dBFS: this is about -46 dBFS in the room, a very faint bed
+const DUCKED = 0.045;    // while he speaks
 const FADE = 1.6;        // seconds
 
 export class Ambience {

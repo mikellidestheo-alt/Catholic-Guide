@@ -78,8 +78,10 @@ export interface Settings {
   /** "fast": a recent computer. "budget": a phone or older laptop; shorter answers, lighter voice. */
   performance: "fast" | "budget";
   subtitles: boolean;
-  /** quiet background ambience (study/ambience.ts); off unless the student turns it on */
+  /** quiet background ambience (study/ambience.ts); on by default; the student can turn it off */
   ambience?: boolean;
+  /** 2 once the student has chosen for themselves (see loadSettings) */
+  ambienceV?: number;
   stage: { quality: string; dust: boolean; parallax: boolean; lampFlicker: number; vignette: number; backdropBlur: number };
   /** Shown on screen when a student says something that may be a safeguarding concern. */
   safeguarding: { message: string; contacts: Array<{ name: string; detail: string }> };

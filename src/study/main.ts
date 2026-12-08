@@ -351,6 +351,7 @@ dlg.addEventListener("close", () => {
   else { next.voice.provider = "phonon"; next.voice.phonon.voice = v.split(":")[1]; }
   next.subtitles = $<HTMLInputElement>("subsChk").checked;
   next.ambience = $<HTMLInputElement>("ambChk").checked;
+  next.ambienceV = 2;
   tutor.length = $<HTMLSelectElement>("lengthSel").value as ReplyLength; savePrefs();
   settings = next; saveSettings(settings); tts.update(settings);
   stage?.apply({ t: "subtitles", on: settings.subtitles });
