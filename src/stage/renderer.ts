@@ -236,12 +236,30 @@ void main() {
       vec2 G = decode(fl.ba);   // layer -> base
       disp += w * m * G;
       vec2 lc = cuv + (1.0 - w) * F * m / u_crop.zw;
-      acc += w * m * textureGrad(u_layers, vec3(lc, float(i)), gx, gy).rgb;
+      vec3 lcol = textureGrad(u_layers, vec3(lc, float(i)), gx, gy).rgb;
+      if (((u_gazeMask >> i) & 1) == 1) {
+        // The eye photographs are small and shown large, and morphing between two of them softens the iris:
+        // sharpen them (unsharp mask on the layer itself), more while the eyes are moving.
+        vec2 tx = 0.8 / u_crop.zw;
+        vec3 bl = 0.25 * (textureGrad(u_layers, vec3(lc + vec2(tx.x, 0.0), float(i)), gx, gy).rgb
+                        + textureGrad(u_layers, vec3(lc - vec2(tx.x, 0.0), float(i)), gx, gy).rgb
+                        + textureGrad(u_layers, vec3(lc + vec2(0.0, tx.y), float(i)), gx, gy).rgb
+                        + textureGrad(u_layers, vec3(lc - vec2(0.0, tx.y), float(i)), gx, gy).rgb);
+        lcol = clamp(lcol + (0.9 + 1.3 * u_eyeDark) * (lcol - bl), 0.0, 1.0);
+        gm += w * m;
+      }
+      acc += w * m * lcol;
       tot += w * m;
-      if (((u_gazeMask >> i) & 1) == 1) gm += w * m;
     }
   }
   vec4 b = texture(u_bust, uvp + disp / 1024.0);
+  if (gm > 0.003) {
+    // the base photograph under a moving eye is sharpened the same way
+    vec2 bp = uvp + disp / 1024.0, t1 = vec2(0.8 / 1024.0);
+    vec3 bl = 0.25 * (texture(u_bust, bp + vec2(t1.x, 0.0)).rgb + texture(u_bust, bp - vec2(t1.x, 0.0)).rgb
+                    + texture(u_bust, bp + vec2(0.0, t1.y)).rgb + texture(u_bust, bp - vec2(0.0, t1.y)).rgb);
+    b.rgb = clamp(b.rgb + (0.6 + 0.9 * u_eyeDark) * clamp(gm, 0.0, 1.0) * (b.rgb - bl), 0.0, 1.0);
+  }
   {
     // where the photograph's sides cut through the habit, fade them so a smaller figure has no hard edge
     vec2 p = uvp * 1024.0;
