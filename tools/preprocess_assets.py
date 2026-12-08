@@ -311,32 +311,43 @@ def iris_flow(shape, d, x0, y0):
     return f, -f
 
 
-# Open-mouth layers: deepen the shadow inside the opening so it reads as open from the back of a
-# classroom (DECISIONS.md D50).  Only pixels that are dark in the layer *and* much darker than the
-# base at the same place (the gap between the lips) are touched; teeth and lips are unchanged.
-# The friar is a photograph with a real dark gap, so this is only a light touch.
-DEEPEN = {"mouth_mid": 0.42, "mouth_ah": 0.4, "mouth_eh": 0.45, "mouth_rest": 0.5, "mouth_osoft": 0.45, "mouth_oo": 0.5}
+# The mouth photographs were taken a moment apart, so the light on the chin, cheeks and jaw differs a
+# little from the base (a shadow here, a brighter patch there).  Blended in while he speaks that shows as a
+# shading that fades in and out with every syllable.  So each mouth layer's skin is given the base's own
+# tone, measured on the base warped into the layer's shape (exactly what the shader blends at full weight);
+# only the opening itself (gap, teeth, tongue) keeps the layer's own pixels.  Nothing is darkened on purpose.
+# The lips and the opening of each layer (bust px: centre x, centre y, half-width, half-height, measured by
+# hand on a 20-px grid over the layer).  Inside, the layer keeps its own pixels (lips, teeth, tongue, gap).
+LIPS = {"mouth_ah": (518, 597, 64, 64), "mouth_mid": (512, 555, 70, 30), "mouth_eh": (512, 564, 74, 38),
+        "mouth_rest": (512, 555, 78, 29), "mouth_osoft": (517, 555, 64, 40), "mouth_oo": (517, 560, 46, 38),
+        "mouth_ee": (514, 550, 82, 34), "mouth_smile": (514, 555, 78, 33), "mouth_fv": (517, 550, 74, 33),
+        "mouth_stern": (517, 550, 74, 33), "mouth_wry": (514, 550, 90, 28)}
 
 
-# Where the opening can be, per layer (bust px: centre x, centre y, half-width, half-height): the gap darkens only
-# inside this soft ellipse, never the shadow under the chin or the jaw line.
-GAP_WINDOW = {"mouth_ah": (514, 618, 82, 78), "mouth_mid": (514, 588, 72, 52), "mouth_eh": (514, 596, 76, 58),
-              "mouth_rest": (514, 574, 62, 40), "mouth_osoft": (514, 598, 66, 62), "mouth_oo": (514, 592, 62, 56)}
-
-
-def deepen_opening(base, layer, mask, factor, window=None):
-    lb, ll = to_gray(base), to_gray(layer)
-    # the gap: darker than the closed mouth at the same place and dark or mid-dark itself (tongue, inner
-    # cheek, shadow), so the whole opening goes deeper, not just its blackest pixels; teeth stay bright
-    gap = np.clip((lb - ll - 0.05) / 0.08, 0, 1) * np.clip((0.46 - ll) / 0.12, 0, 1) * (mask > 0.3)
-    if window:
-        cx, cy, rx, ry = window
-        yy, xx = np.mgrid[0:gap.shape[0], 0:gap.shape[1]].astype(np.float32)
-        r = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
-        t = np.clip((1.0 - r) / 0.35, 0, 1)
-        gap = gap * (t * t * (3 - 2 * t))
-    gap = cv2.GaussianBlur(gap.astype(np.float32), (0, 0), 1.6)
-    return layer * (1 - (1 - factor) * gap[..., None])
+def tone_match(base_c, lay_c, m_c, G, lips, x0, y0, sigma=7.0):
+    """Give the layer's skin the base's local tone (per channel, low frequency); the lips and opening keep
+    the layer's own pixels.  base_c, lay_c, m_c: crop arrays; G: layer->base flow in crop px, as the shader
+    uses it at full weight, so the comparison is made shape for shape."""
+    h, w = m_c.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    bw = cv2.remap(base_c, xx + m_c * G[..., 0], yy + m_c * G[..., 1], cv2.INTER_LINEAR,
+                   borderMode=cv2.BORDER_REPLICATE)
+    cx, cy, rx, ry = lips
+    r = np.sqrt(((xx - (cx - x0)) / rx) ** 2 + ((yy - (cy - y0)) / ry) ** 2)
+    t = np.clip((r - 1.0) / 0.25, 0, 1)
+    keep = 1 - t * t * (3 - 2 * t)                       # 1 on the lips, 0 on the skin around them
+    # local tone from skin only (normalised convolution), so the lips and the gap do not leak into it
+    wt = ((r > 1.1) & (m_c > 0.01)).astype(np.float32)
+    def nblur(img):
+        num = cv2.GaussianBlur(img * wt[..., None], (0, 0), sigma)
+        den = cv2.GaussianBlur(wt, (0, 0), sigma)[..., None]
+        return num / np.maximum(den, 1e-4), den
+    tb, den = nblur(bw)
+    tl, _ = nblur(lay_c)
+    ratio = np.clip((tb + 0.01) / (tl + 0.01), 0.6, 1.6)
+    ratio = np.where(den > 0.02, ratio, 1.0)
+    out = np.clip(lay_c * (1 + (ratio - 1) * (1 - keep)[..., None]), 0, 1)
+    return out, keep
 
 
 def dis_flow(a_rgb, b_rgb):
@@ -431,27 +442,31 @@ def main():
         m = layer_mask(d, region, dil, sig)
         m = m * crop_taper(m.shape)          # no visible edge where a layer meets the border of the crop
         lay = colour_match(base, aligned, m)
-        lay_for_flow = lay
-        if name in DEEPEN:
-            lay = deepen_opening(base, lay, m, DEEPEN[name], GAP_WINDOW.get(name))
-        save_webp(OUT / "layers" / f"{name}.webp", np.dstack([lay[sl], m[sl]]), quality=92)
+        lay_c = lay[sl]
         entry = {"name": name, "region": "upper" if region.startswith("brow") else region, "file": f"layers/{name}.webp"}
         if has_flow:
             if name in GAZE_SHIFT:
                 f, g = iris_flow(m[sl].shape, GAZE_SHIFT[name], C["x"], C["y"])
             else:
-                f = dis_flow(base[sl], lay_for_flow[sl])        # base -> layer
-                g = dis_flow(lay_for_flow[sl], base[sl])        # layer -> base
+                f = dis_flow(base[sl], lay_c)        # base -> layer
+                g = dis_flow(lay_c, base[sl])        # layer -> base
                 f = cv2.GaussianBlur(f, (0, 0), 2.0)
                 g = cv2.GaussianBlur(g, (0, 0), 2.0)
             fade = np.clip(m[sl] * 2.5, 0, 1)
-            save_png(OUT / "layers" / f"{name}.flow.png", encode_flow(f, g, fade))
+            enc = encode_flow(f, g, fade)
+            save_png(OUT / "layers" / f"{name}.flow.png", enc)
             entry["flow"] = f"layers/{name}.flow.png"
             report.append(f"{name}: flow max {np.abs(f * fade[..., None]).max():.1f}px")
+            if region == "mouth":
+                G = (enc[..., 2:4].astype(np.float32) / 255 - 0.5) * 2 * FLOW_LIMIT   # what the shader decodes
+                lay_c, opening = tone_match(base[sl], lay_c, m[sl], G, LIPS[name], C["x"], C["y"])
+                if args.debug:
+                    cv2.imwrite(str(WORK / f"opening_{name}.png"), (opening * 255).astype(np.uint8))
+        save_webp(OUT / "layers" / f"{name}.webp", np.dstack([lay_c, m[sl]]), quality=92)
         manifest_layers.append(entry)
         report.append(f"{name}: ecc {cc:.4f}, mask coverage {100 * (m[sl] > 0.5).mean():.1f}% of crop")
         if args.debug:
-            np.save(WORK / f"layer_{name}.npy", np.dstack([lay[sl], m[sl]]).astype(np.float32))
+            np.save(WORK / f"layer_{name}.npy", np.dstack([lay_c, m[sl]]).astype(np.float32))
     flowed = [i for i, l in enumerate(manifest_layers) if "flow" in l]
     assert flowed == list(range(len(flowed))), "layers with flow must come first"
     ys, xs = np.where(alpha > 0.5)
