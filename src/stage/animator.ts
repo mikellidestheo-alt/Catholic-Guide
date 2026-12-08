@@ -47,6 +47,8 @@ const MOOD_SPEAK: Record<Mood, Record<string, number>> = {
 /** Layers driven syllable by syllable (fast springs). */
 const VISEME_LAYERS = ["mouth_eh", "mouth_ah", "mouth_fv", "mouth_ee", "mouth_oo", "mouth_mid", "mouth_osoft", "mouth_rest"];
 const GAZE_LAYERS = ["gaze_left", "gaze_right", "gaze_up", "gaze_down"];
+/** Most of each extreme mouth photograph that running speech may show (see the visemes below). */
+const SHAPE_CAP: Record<string, number> = { mouth_ah: 0.42, mouth_ee: 0.3, mouth_oo: 0.35, mouth_osoft: 0.75, mouth_eh: 0.6 };
 
 export interface AnimInput {
   state: StageState;
@@ -179,7 +181,7 @@ export class Animator {
       const hasMid = this.L("mouth_mid") >= 0, hasSoft = this.L("mouth_osoft") >= 0;
       if (voc > 0.005) {
         const sEh = eh / voc, sAh = ah / voc, sEe = ee / voc, sOo = oo / voc;
-        const wide = smooth(0.62, 0.85, voc);   // stronger syllables move on to the wide "ah"
+        const wide = 0.6 * smooth(0.7, 0.95, voc);   // only strong syllables take some of the wide "ah"
         // Candidate shapes, then "winner takes most": two open shapes blended at similar strength
         // show a faint double lip and a washed-out gap, so the strongest shape gets nearly all of it.
         const cand: Array<[string, number]> = hasMid
@@ -188,9 +190,21 @@ export class Animator {
         if (hasSoft) cand.push(["mouth_osoft", sOo * 0.8], ["mouth_oo", sOo * 0.2]); else cand.push(["mouth_oo", sOo]);
         let tot3 = 0;
         for (const c of cand) { c[1] = c[1] * c[1] * c[1]; tot3 += c[1]; }
-        if (tot3 > 1e-6) for (const [k, v] of cand) set(k, open * v / tot3);
+        if (tot3 > 1e-6) {
+          // The extreme photographs (the wide "ah" jaw drop, the full "ee" grin, the full pucker) look comic at
+          // full strength in running speech: cap them and give the rest to the medium opening, which reads as
+          // open without exaggeration.
+          let spill = 0;
+          for (const [k, v] of cand) {
+            const want = open * v / tot3;
+            const cap = SHAPE_CAP[k] ?? 1;
+            set(k, Math.min(want, cap));
+            spill += Math.max(0, want - cap);
+          }
+          if (spill > 0) set(hasMid ? "mouth_mid" : "mouth_eh", Math.min(spill, 0.85));
+        }
       }
-      set("mouth_fv", fv * 0.95);
+      set("mouth_fv", fv * 0.8);
       this.talkGate = approach(this.talkGate, energy > 0.08 ? 1 : 0, dt, 0.08, 0.35);
       set("mouth_rest", this.talkGate * (1 - closed) * clamp(1 - open * 1.2) * 0.85);
     } else this.talkGate = approach(this.talkGate, 0, dt, 0.08, 0.35);
@@ -297,7 +311,7 @@ export class Animator {
       const isMouth = name.startsWith("mouth_");
       if (isMouth) {
         // critically damped spring, about 70 ms to settle: smooth acceleration between shapes
-        const om = VISEME_LAYERS.includes(name) ? 30 : 9;
+        const om = VISEME_LAYERS.includes(name) ? 24 : 9;
         const steps = Math.ceil(dt * 400), h = dt / steps;   // small steps keep the spring stable on slow frames
         for (let s = 0; s < steps; s++) {
           this.vel[i] += (om * om * (target[i] - w[i]) - 2 * om * this.vel[i]) * h;
