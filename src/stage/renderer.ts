@@ -495,7 +495,7 @@ export class StageRenderer {
       if (size[0] * sFull >= over * W * ZOOM) {
         // tall screen: the whole figure, standing on the bottom edge; on a tall, narrow phone not so large
         // that the face fills the width (the room shows above him instead)
-        s = Math.max(Math.min(sFull, (1.55 * W) / size[0]), (over * W * ZOOM) / size[0]);
+        s = Math.max(Math.min(sFull, (1.08 * W) / size[0]), (over * W * ZOOM) / size[0]);
         top = H - size[1] * s + 0.012 * H;
       } else {
         // wide, short screen (a phone's face strip): head and shoulders down to just above the rows where the

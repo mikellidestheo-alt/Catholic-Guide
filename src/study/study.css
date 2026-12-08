@@ -15,10 +15,12 @@ button, select, .mode { touch-action: manipulation; } /* no double-tap zoom on i
 body { background-image: radial-gradient(ellipse at 20% -10%, #fffaf0 0%, transparent 60%), radial-gradient(ellipse at 100% 110%, #e9e0cd 0%, transparent 55%); }
 
 .btn { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
-@media (hover: hover) { .btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--accent); } }
+@media (hover: hover) and (pointer: fine) { .btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--accent); } }
 .btn:active:not(:disabled) { background: var(--surface-2); }
+/* touch screens: no shaded button left behind after a tap */
+@media (hover: none), (pointer: coarse) { .btn:not(:active):not(.primary):not(.live):not(.stopper):not(.toggle) { background-color: var(--surface); } .btn.ghost:not(:active) { background-color: transparent; } }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-@media (hover: hover) { .btn.primary:hover:not(:disabled) { background: #284a85; } }
+@media (hover: hover) and (pointer: fine) { .btn.primary:hover:not(:disabled) { background: #284a85; } }
 .btn.primary:active:not(:disabled) { background: #284a85; }
 .btn.ghost { background: transparent; }
 .btn.small { min-height: 44px; font-size: 15px; padding: 0 14px; } /* 44px: Apple's minimum touch target */
@@ -208,7 +210,7 @@ input[type=text], input[type=password], select, textarea { font-size: 17px; min-
 .portrait-btn svg { width: 22px; height: 22px; fill: currentColor; }
 .portrait-btn .i-exit, body.immersive .portrait-btn .i-enter { display: none; }
 body.immersive .portrait-btn .i-exit { display: block; }
-@media (hover: hover) { .portrait-btn:hover { background: rgba(20,27,46,.8); } }
+@media (hover: hover) and (pointer: fine) { .portrait-btn:hover { background: rgba(20,27,46,.8); } }
 /* bottom corner: the round top of the arch would clip it; subtitles and the voice bar keep clear of it */
 .portrait .subtitle { left: 56px; right: 56px; }
 .portrait .voice-load { right: 60px; }

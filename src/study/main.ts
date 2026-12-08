@@ -66,6 +66,12 @@ async function startStage() {
     stage = null;
   }
 }
+// A tap leaves the button focused, and some phones keep it shaded: let go of focus after a touch.
+document.addEventListener("pointerup", (e) => {
+  if (e.pointerType === "mouse") return;
+  const b = (e.target as Element | null)?.closest?.("button");
+  if (b) setTimeout(() => (b as HTMLButtonElement).blur(), 0);
+});
 // Browsers only allow sound after the student has touched the page.
 const unlock = () => { void stage?.unlockAudio().catch(() => {}); };
 // Not "once": iPadOS suspends audio when the app is backgrounded, so every tap re-checks it (cheap when running).

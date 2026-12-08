@@ -398,7 +398,7 @@ export class Animator {
     f.pitch = clamp(this.pitch + 0.05 * noise(t * 0.45, 2) + 0.04 * beat * noise(t * 1.3, 22) + 0.03 * clamp(stress * 2, -1, 1), -0.9, 0.9);
     f.roll = (noise(t * 0.35, 4) * 0.0055) + (inp.state === "listening" ? 0.006 : 0);   // radians (~0.3°)
     f.shiftX = noise(t * 0.28, 6) * 2.4 + this.yaw * 5;
-    f.shiftY = noise(t * 0.31, 8) * 1.6 + (inp.state === "listening" ? 3 : 0) + 2.2 * this.nod;
+    f.shiftY = noise(t * 0.31, 8) * 1.6 + (inp.state === "listening" ? 3 : 0) + 0.6 * this.nod;
     // ---- the head on the neck: small tilts, sways and nods against still shoulders, so he is never stiff ----
     {
       const st = inp.state;
@@ -409,18 +409,18 @@ export class Animator {
         + (st === "listening" ? 0.035 : 0) + (st === "thinking" ? -0.03 : 0)
         + 0.03 * this.asideSide * smooth(0, 0.5, this.lookAside) + 0.03 * this.cueQ;
       // sway: drifts a little, follows where he looks, and moves with the phrase while speaking
-      const tX = 6 * noise(t * 0.19, 44) + beat * 7 * noise(t * 0.5, 45) + 9 * this.yaw;
+      const tX = 4 * noise(t * 0.19, 44) + beat * 4 * noise(t * 0.5, 45) + 5 * this.yaw;
       // nods: the head dips on stressed words and lifts when he looks up or thinks
-      const tY = 2.8 * noise(t * 0.25, 46) + 7 * this.nod + beat * 2.5 * clamp(stress * 3, -1, 1)
-        - 5 * smooth(0, 0.5, this.lookUp) - (st === "thinking" ? 3 : 0) + (st === "listening" ? 1.5 : 0);
-      const hk = 26, hc = 2 * Math.sqrt(hk);
+      const tY = 1.2 * noise(t * 0.25, 46) + 1.6 * Math.min(this.nod, 0.8) + beat * 0.8 * clamp(stress * 3, -1, 1)
+        - 1.5 * smooth(0, 0.5, this.lookUp) - (st === "thinking" ? 1 : 0);
+      const hk = 12, hc = 2 * Math.sqrt(hk);
       this.hRV += (hk * (tR - this.hR) - hc * this.hRV) * dt; this.hR += this.hRV * dt;
       this.hXV += (hk * (tX - this.hX) - hc * this.hXV) * dt; this.hX += this.hXV * dt;
       this.hYV += (hk * (tY - this.hY) - hc * this.hYV) * dt; this.hY += this.hYV * dt;
       const calm = REDUCED_MOTION ? 0.4 : 1;
       f.headRoll = clamp(this.hR * calm, -0.07, 0.07);
-      f.headX = clamp(this.hX * calm, -16, 16);
-      f.headY = clamp(this.hY * calm, -10, 12);
+      f.headX = clamp(this.hX * calm, -7, 7);
+      f.headY = clamp(this.hY * calm, -3, 3.5);
     }
     f.breath = 1 + 0.0028 * Math.sin((2 * Math.PI * t) / breathRate) + 0.0007 * Math.sin((2 * Math.PI * t) / 11.3);
     const fl = inp.lampFlicker;
