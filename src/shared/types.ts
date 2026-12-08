@@ -66,7 +66,7 @@ export interface Settings {
     older: number;
     /** faint unsteadiness of pitch, 0 or 0.5 */
     tremor: number;
-    /** breaths and hesitations in the spoken voice (tts/natural.ts): "off" (default), "breaths", or "full" */
+    /** hesitations in the spoken voice (tts/natural.ts): "off" (default) or "full"; an old "breaths" means off */
     natural?: "off" | "breaths" | "full";
     phonon: { voice: string; speed: number; backend?: "auto" | "webgpu" | "cpu" };
     piper: { voiceId: string };
