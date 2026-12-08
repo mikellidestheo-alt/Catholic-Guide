@@ -1,0 +1,31 @@
+@import "../ui/base.css";
+main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+header h1 { font-size: 40px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin: 16px 0; }
+.inline { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.inline select { width: auto; }
+.status { margin-top: 10px; min-height: 22px; }
+.bar { height: 6px; background: #100d0b; border-radius: 4px; overflow: hidden; margin-top: 8px; }
+#barFill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.bench { background: #100d0b; border: 1px solid var(--border); border-radius: 8px; padding: 10px; white-space: pre-wrap; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 500; font-size: 13px; }
+td.name small { color: var(--muted); display: block; }
+tr.picked td.name { color: var(--accent); }
+h2 { font-size: 26px; margin-bottom: 6px; }
+h2.sub { margin: 28px 0 0; }
+h2 .chip { font-family: var(--sans); vertical-align: middle; margin-left: 8px; }
+
+#nameGrid { width: 100%; border-collapse: collapse; margin: 8px 0; }
+#nameGrid td { padding: 4px 6px; vertical-align: middle; }
+#nameGrid td input { width: 100%; min-width: 160px; }
+#nameGrid tr.picked td.name { color: var(--accent, #c9a45c); }
+#namesPanel .row input { flex: 1; min-width: 140px; }
+
+/* deeper, older voice (D53) */
+.olderRow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 16px 0 6px; }
+.olderRow label { margin: 0; }
+.olderRow select { width: auto; min-width: 9em; margin: 0; }
+.olderTremor { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.olderTremor input { width: auto; margin: 0; }

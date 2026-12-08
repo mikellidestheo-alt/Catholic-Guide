@@ -1,0 +1,261 @@
+import "../ui/base.css";
+import "./study.css";
+import { ensureIsolation } from "../ui/coi.ts";
+import { characterName, content } from "../shared/content.ts";
+import { loadSettings, saveSettings } from "../shared/settings.ts";
+import { loadPronunciations } from "../shared/pronounce.ts";
+import { SECTIONS, TOPICS, topicById } from "../shared/syllabus.ts";
+import { MODES, type ModeId, type ReplyLength, type Settings } from "../shared/types.ts";
+import type { FromStage, ToStage } from "../shared/bus.ts";
+import { Stage } from "../stage/stage.ts";
+import { TtsEngine } from "../engine/tts/index.ts";
+import { LlmSelector, clientId, getSessionCode, setSessionCode } from "../engine/llm/index.ts";
+import { WebSpeechStt } from "../engine/stt/webspeech.ts";
+import { Session, type Entry } from "./session.ts";
+import { Tutor } from "./tutor.ts";
+
+void ensureIsolation();
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const VOICE_KEY = "cguide.voiceOn";
+const PREFS_KEY = "cguide.prefs";
+
+let settings: Settings = loadSettings();
+const getSettings = () => settings;
+let voiceOn = settings.voice.provider !== "none" && localStorage.getItem(VOICE_KEY) !== "0";
+
+// ───────── core objects ─────────
+let stage: Stage | null = null;
+const sink = { send: (m: ToStage) => stage?.apply(m) };
+const llm = new LlmSelector(getSettings);
+const tts = new TtsEngine(settings, loadPronunciations(content.pronunciations), content.pronunciationsAzure,
+  { url: () => llm.url(), code: () => getSessionCode() || "dev" }, content.pronunciationsKokoro);
+const session = new Session(() => renderLog());
+const tutor = new Tutor({ settings: getSettings, session, tts, stage: sink, llm: () => llm.provider(), voiceOn: () => voiceOn });
+tutor.onChange = () => render();
+void clientId();
+
+// restore the student's last topic and mode
+try {
+  const p = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "null") as { topic?: string; mode?: ModeId; length?: ReplyLength } | null;
+  if (p?.topic && topicById(p.topic)) tutor.topic = p.topic;
+  if (p?.mode && MODES.some((m) => m.id === p.mode)) tutor.mode = p.mode;
+  if (p?.length) tutor.length = p.length;
+} catch { /* none saved */ }
+const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify({ topic: tutor.topic, mode: tutor.mode, length: tutor.length }));
+
+Object.assign(window, { __tutor: tutor, __session: session, __tts: tts, __llm: llm });
+
+// ───────── the face ─────────
+async function startStage() {
+  try {
+    stage = new Stage({
+      canvas: $<HTMLCanvasElement>("stage"), subtitle: $("subtitle"), assetsUrl: import.meta.env.BASE_URL + "assets/",
+      audio: true, emit: (m: FromStage) => tutor.stageEvent(m), settings: settings.stage, mirrorGaze: false,
+    });
+    await stage.init();
+    stage.start();
+    stage.apply({ t: "subtitles", on: settings.subtitles });
+    (window as unknown as { __stage: Stage }).__stage = stage;
+  } catch (e) {
+    console.error("[stage]", e);
+    $("stage").parentElement!.classList.add("no-face");
+    stage = null;
+  }
+}
+// Browsers only allow sound after the student has touched the page.
+const unlock = () => { void stage?.unlockAudio().catch(() => {}); };
+window.addEventListener("pointerdown", unlock, { once: true });
+window.addEventListener("keydown", unlock, { once: true });
+
+// ───────── the voice ─────────
+let voiceLoading = false;
+async function loadVoice() {
+  if (!voiceOn || tts.ready || voiceLoading || tts.active.kind !== "pcm") return;
+  voiceLoading = true; render();
+  const box = $("voiceLoad"), bar = $("voiceLoadBar"), txt = $("voiceLoadText");
+  box.hidden = false;
+  try {
+    await tts.init((p) => { txt.textContent = p.status; bar.style.width = `${Math.round(p.pct ?? 0)}%`; });
+  } catch (e) {
+    tutor.say("warn", `The voice could not load on this device (${(e as Error).message}). Answers will be shown as text.`);
+    voiceOn = false;
+  } finally {
+    voiceLoading = false; box.hidden = true; render();
+  }
+}
+
+// ───────── asking ─────────
+const input = $<HTMLTextAreaElement>("input");
+async function ask(fromSpeech = false) {
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  unlock();
+  void loadVoice();
+  await tutor.submit(text, { fromSpeech });
+}
+$<HTMLFormElement>("ask").addEventListener("submit", (e) => { e.preventDefault(); void ask(); });
+input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void ask(); } });
+$("stopBtn").addEventListener("click", () => tutor.stop());
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && tutor.busy) tutor.stop(); });
+
+// microphone (Chrome and Edge)
+let listening = false;
+const stt = new WebSpeechStt(settings.speech.lang, {
+  onInterim: (t) => { if (listening) input.value = t; },
+  onError: (_kind, msg) => tutor.say("warn", msg),
+});
+const micBtn = $<HTMLButtonElement>("micBtn");
+if (!stt.supported) { micBtn.disabled = true; micBtn.title = "Speaking needs Chrome or Edge. You can always type."; }
+micBtn.addEventListener("click", async () => {
+  unlock();
+  if (!listening) {
+    if (tutor.busy) tutor.stop();
+    if (!stt.start()) return;
+    listening = true; input.value = ""; tutor.listeningStarted(); render();
+  } else {
+    listening = false;
+    const text = await stt.stop();
+    tutor.listeningStopped(); render();
+    if (!text.trim()) { tutor.say("info", "I didn't hear anything. Try again, or type your question."); return; }
+    input.value = text;
+    void ask(true);
+  }
+});
+
+// ───────── topic, mode, voice ─────────
+const topicSel = $<HTMLSelectElement>("topic");
+topicSel.innerHTML = `<option value="">Any topic</option>` + SECTIONS.map((s) =>
+  `<optgroup label="Paper ${s.paper} · ${esc(s.title)}">` +
+  TOPICS.filter((t) => t.section === s.id).map((t) => `<option value="${t.id}">${t.code} ${esc(t.title)}</option>`).join("") +
+  `</optgroup>`).join("");
+topicSel.value = tutor.topic;
+topicSel.addEventListener("change", () => { tutor.setTopic(topicSel.value); savePrefs(); });
+
+document.querySelectorAll<HTMLButtonElement>(".mode").forEach((b) => b.addEventListener("click", () => {
+  const m = b.dataset.mode as ModeId;
+  const was = tutor.mode;
+  tutor.setMode(m); savePrefs();
+  if (m === "quiz" && was !== "quiz") { unlock(); void loadVoice(); void tutor.startQuiz(); }
+}));
+
+$("voiceBtn").addEventListener("click", () => {
+  if (settings.voice.provider === "none") { openSettings(); return; }
+  voiceOn = !voiceOn;
+  localStorage.setItem(VOICE_KEY, voiceOn ? "1" : "0");
+  if (!voiceOn && tutor.state === "speaking") tutor.stop();
+  unlock();
+  void loadVoice();
+  render();
+});
+$("helpBtn").addEventListener("click", () => { unlock(); void loadVoice(); tutor.setLine("help"); });
+$("newBtn").addEventListener("click", () => {
+  if (session.entries.length && !confirm("Start a new conversation? This one will be cleared from this device.")) return;
+  tutor.stop(); session.clear(); tutor.setLine("greeting");
+});
+
+// ───────── settings ─────────
+const dlg = $<HTMLDialogElement>("settings");
+const voiceSel = $<HTMLSelectElement>("voiceSel");
+const PHONON_VOICES = ["Hugh", "Spencer", "Edwin", "Teddy", "Toby", "Alfie", "Master Aldric"];
+voiceSel.innerHTML = PHONON_VOICES.map((v) => `<option value="phonon:${v}">${v}</option>`).join("") + `<option value="none">No voice (text only)</option>`;
+function openSettings() {
+  $<HTMLInputElement>("code").value = getSessionCode();
+  voiceSel.value = settings.voice.provider === "none" ? "none" : `phonon:${settings.voice.phonon.voice}`;
+  if (!voiceSel.value) voiceSel.value = "phonon:Hugh";
+  $<HTMLSelectElement>("lengthSel").value = tutor.length;
+  $<HTMLInputElement>("subsChk").checked = settings.subtitles;
+  $("settingsInfo").textContent = llm.canUseClaude
+    ? "Connected to the guide. Your questions go to Claude (by Anthropic) through the school's server; nothing is stored there."
+    : "Practice mode: this copy of the page is not connected to Claude yet, so the answers are canned examples.";
+  dlg.showModal();
+}
+$("settingsBtn").addEventListener("click", openSettings);
+dlg.addEventListener("close", () => {
+  if (dlg.returnValue !== "save") return;
+  setSessionCode($<HTMLInputElement>("code").value);
+  const v = voiceSel.value;
+  const next: Settings = structuredClone(settings);
+  if (v === "none") next.voice.provider = "none";
+  else { next.voice.provider = "phonon"; next.voice.phonon.voice = v.split(":")[1]; }
+  next.subtitles = $<HTMLInputElement>("subsChk").checked;
+  tutor.length = $<HTMLSelectElement>("lengthSel").value as ReplyLength; savePrefs();
+  settings = next; saveSettings(settings); tts.update(settings);
+  stage?.apply({ t: "subtitles", on: settings.subtitles });
+  voiceOn = settings.voice.provider !== "none";
+  localStorage.setItem(VOICE_KEY, voiceOn ? "1" : "0");
+  void loadVoice();
+  render();
+});
+
+// ───────── safeguarding ─────────
+const sg = $<HTMLDialogElement>("safeguard");
+$("sgMessage").textContent = settings.safeguarding.message;
+$("sgContacts").innerHTML = settings.safeguarding.contacts.map((c) => `<li><b>${esc(c.name)}</b><span>${esc(c.detail)}</span></li>`).join("");
+$("sgClose").addEventListener("click", () => { sg.close(); tutor.dismissSafeguard(); });
+
+// ───────── rendering ─────────
+const log = $("log");
+const MODE_LABEL: Record<string, string> = Object.fromEntries(MODES.map((m) => [m.id, m.label]));
+function entryHtml(e: Entry): string {
+  if (e.kind === "note") return `<li class="note">${esc(e.text)}</li>`;
+  const who = e.kind === "student" ? "You" : characterName;
+  const meta = e.kind === "student" && (e.topic || e.mode !== "explain")
+    ? `<span class="meta">${[e.mode && e.mode !== "explain" ? MODE_LABEL[e.mode] : "", e.topic ? topicById(e.topic)?.code + " " + topicById(e.topic)?.title : ""].filter(Boolean).map(esc).join(" · ")}</span>` : "";
+  const body = e.text ? paragraphs(e.text) : `<p class="typing" aria-label="${esc(characterName)} is writing"><span></span><span></span><span></span></p>`;
+  const tail = e.interrupted ? `<p class="meta">Stopped.</p>` : "";
+  return `<li class="msg ${e.kind}${e.streaming ? " streaming" : ""}"><span class="who">${esc(who)}</span>${meta}${body}${tail}</li>`;
+}
+let lastCount = -1;
+function renderLog() {
+  log.innerHTML = session.entries.map(entryHtml).join("");
+  const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 160;
+  if (session.entries.length !== lastCount || nearBottom) log.scrollTop = log.scrollHeight;
+  lastCount = session.entries.length;
+}
+
+const STATE_TEXT: Record<string, string> = { idle: "", listening: "Listening…", thinking: "Thinking…", speaking: "" };
+function render() {
+  $("charName").textContent = characterName;
+  document.title = `${characterName} — IGCSE RS revision`;
+  $("practiceChip").hidden = !llm.practice;
+  document.querySelectorAll<HTMLButtonElement>(".mode").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.mode === tutor.mode)));
+  const vb = $<HTMLButtonElement>("voiceBtn");
+  vb.setAttribute("aria-pressed", String(voiceOn));
+  vb.textContent = voiceLoading ? "Voice loading…" : voiceOn ? "Voice on" : "Voice off";
+  $<HTMLButtonElement>("stopBtn").disabled = !tutor.busy;
+  micBtn.setAttribute("aria-pressed", String(listening));
+  micBtn.classList.toggle("live", listening);
+  const badge = $("stateBadge");
+  badge.textContent = tutor.waitingForVoice && tutor.state !== "idle" ? "Getting the voice ready…" : STATE_TEXT[tutor.state] ?? "";
+  badge.hidden = !badge.textContent;
+  const n = $("notice");
+  n.hidden = !tutor.notice;
+  if (tutor.notice) { n.textContent = tutor.notice.text; n.dataset.level = tutor.notice.level; }
+  if (tutor.safeguard && !sg.open) sg.showModal();
+}
+
+function esc(s: string) { return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!); }
+/** Plain text to paragraphs; a line starting with "- " becomes a list item (text-only answers may use short lists). */
+function paragraphs(text: string): string {
+  return text.split(/\n{2,}/).map((block) => {
+    const lines = block.split("\n");
+    if (lines.every((l) => /^\s*[-*•]\s+/.test(l))) return `<ul>${lines.map((l) => `<li>${inline(l.replace(/^\s*[-*•]\s+/, ""))}</li>`).join("")}</ul>`;
+    return `<p>${lines.map(inline).join("<br>")}</p>`;
+  }).join("");
+}
+function inline(s: string) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
+
+// ───────── start ─────────
+async function main() {
+  await llm.detectDevProxy();
+  render();
+  renderLog();
+  await startStage();
+  if (!session.entries.length) tutor.setLine("greeting", { silent: true });   // no sound before the student touches the page
+  // Load the voice early only where it is likely cheap (not on a metered or slow connection).
+  const conn = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (voiceOn && !conn?.saveData && !/2g|3g/.test(conn?.effectiveType ?? "")) void loadVoice();
+}
+void main();

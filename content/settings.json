@@ -1,0 +1,106 @@
+{
+  "_help": "Site-wide defaults for the study page. Edit in GitHub; the site redeploys automatically. Never put secrets here: this file is public. The class code is typed in by each student, not stored here.",
+  "characterName": "Brother Anselm",
+  "_characterName": "The guide's name, shown on the page and used everywhere {{name}} appears in content/persona.md and the set lines. A placeholder until the school chooses one.",
+  "useClaude": true,
+  "_useClaude": "true = use Claude when a Worker address is set and the student has typed the class code. false = practice mode (canned replies).",
+  "workerUrl": "",
+  "_workerUrl": "Paste the Cloudflare Worker address here after deploying it (see SETUP.md), e.g. https://catholic-guide.yourname.workers.dev . Empty = practice mode, or the local /api under npm run dev.",
+  "model": "claude-haiku-5-5",
+  "modelOptions": [
+    "claude-haiku-5-5"
+  ],
+  "_model": "Haiku 5.5: fast and cheap. The Worker accepts only this model.",
+  "effort": "low",
+  "thinking": "off",
+  "_thinking": "'off' = no extended thinking (fastest). 'adaptive' lets the model think briefly when it wants to. Live replies should stay 'off'.",
+  "replyLength": "normal",
+  "maxTokens": {
+    "short": 250,
+    "normal": 450,
+    "long": 900
+  },
+  "firstTokenTimeoutMs": 8000,
+  "_firstTokenTimeoutMs": "If Claude has not started replying within this time, the request is retried once.",
+  "speech": {
+    "provider": "webspeech",
+    "lang": "en-GB",
+    "_provider": "The microphone uses the browser's speech recognition (Chrome and Edge; the audio is processed by the browser maker, e.g. Google). Typing always works."
+  },
+  "voice": {
+    "provider": "phonon",
+    "older": 0,
+    "tremor": 0,
+    "_provider": "'phonon' (free, runs in the student's browser, no key; about 44 MB downloaded once per device; the default), 'none' (text only: nothing to download), 'kokorohosted' (needs DEEPINFRA_API_KEY on the Worker), or 'browser' (built-in voices, lowest quality). The student can switch the voice off on the page.",
+    "phonon": {
+      "voice": "Hugh",
+      "speed": 0.95,
+      "backend": "auto",
+      "_voice": "British male voices: Hugh, Spencer, Teddy, Toby, Alfie, Edwin, Master Aldric. Listen on the Voice audition page (voices.html)."
+    },
+    "piper": {
+      "voiceId": "en_GB-alan-medium"
+    },
+    "kokoro": {
+      "voice": "bm_george",
+      "speed": 0.9,
+      "dtype": "auto",
+      "_dtype": "'auto' picks q8 or q4 after a quick speed test on this computer.",
+      "device": "wasm",
+      "_device": "'wasm' runs on the processor (the default). 'webgpu' runs on the graphics chip at full precision (fp32, a larger download); it is experimental and falls back to the processor if the browser cannot use it."
+    },
+    "browser": {
+      "voiceNameContains": [
+        "Google UK English Male",
+        "Daniel",
+        "George",
+        "Male"
+      ],
+      "rate": 0.9,
+      "pitch": 0.85
+    },
+    "azure": {
+      "voice": "en-US-AndrewMultilingualNeural",
+      "lang": "el-GR",
+      "speed": 1,
+      "_azure": "Azure Speech free tier, through the Worker. 'voice': a multilingual voice reads the English with the accent of 'lang' (el-GR = Greek). Default en-US-AndrewMultilingualNeural (American, Greek accent added); the Worker falls back to en-GB-RyanMultilingualNeural if Andrew is refused. The Worker uses 'speed' for the rate (1 = normal speed, no slowdown; separate from the Phonon/Kokoro speed in Settings), removes markdown and stage directions, and pauses at ellipses and dashes (D59). For the older Greek voice set voice el-GR-NestorasNeural and lang blank."
+    },
+    "elevenlabs": {
+      "voiceId": "",
+      "modelId": "eleven_multilingual_v2",
+      "stability": 0.55,
+      "similarityBoost": 0.75,
+      "speed": 0.95
+    }
+  },
+  "performance": "fast",
+  "_performance": "'fast' for a recent device. 'budget' for a phone or older laptop: shorter answers and a lighter voice setting. The page switches to 'budget' by itself when the voice is too slow.",
+  "subtitles": false,
+  "stage": {
+    "quality": "auto",
+    "dust": false,
+    "parallax": true,
+    "lampFlicker": 0.0,
+    "vignette": 0.55,
+    "backdropBlur": 1.0,
+    "_quality": "'auto' lowers render resolution slightly if the laptop struggles to keep 60 frames per second."
+  },
+  "safeguarding": {
+    "message": "It sounds like something difficult may be going on. You don't have to deal with it alone. Please talk to a teacher or another adult you trust as soon as you can.",
+    "contacts": [
+      {
+        "name": "Your school's Designated Safeguarding Lead",
+        "detail": "TO BE FILLED IN BY THE SCHOOL: name and how to reach them"
+      },
+      {
+        "name": "Childline (UK)",
+        "detail": "0800 1111, free and confidential, or childline.org.uk"
+      },
+      {
+        "name": "In an emergency",
+        "detail": "Call 999 (UK) or 112 (Cyprus and the EU)"
+      }
+    ],
+    "_safeguarding": "Shown on screen when a student says something that may be a safeguarding concern. The school must fill in its own contact and check the helplines for its country before students use the page."
+  }
+}

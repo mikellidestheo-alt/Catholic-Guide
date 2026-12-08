@@ -1,0 +1,69 @@
+{
+  "_help": "Fixes words that speech recognition commonly mishears. Each correct spelling lists known mishearings (matched ignoring capitals and punctuation). Near-misses of the names below are also fixed automatically ('fuzzy'), but never ordinary English words. Add mishearings as students report them.",
+  "fuzzy": true,
+  "fuzzyMaxDistance": 2,
+  "fuzzyMinLength": 6,
+  "names": {
+    "Aquinas": [
+      "a queen us",
+      "a quiet us",
+      "aqua nas",
+      "a kinus"
+    ],
+    "Magisterium": [
+      "magistrate eum",
+      "magistery um",
+      "majesty rium"
+    ],
+    "transubstantiation": [
+      "trans substantiation",
+      "trance substantiation"
+    ],
+    "Catechism": [
+      "cata chism",
+      "cat a kissum",
+      "catty chism"
+    ],
+    "Eucharist": [
+      "you carist",
+      "eucharistic"
+    ],
+    "Lourdes": [
+      "lords",
+      "lourd"
+    ],
+    "Walsingham": [
+      "walsing ham",
+      "wall singham"
+    ],
+    "Bernadette": [
+      "bernadet"
+    ],
+    "Laudato Si'": [
+      "laudato see",
+      "lord auto see",
+      "lauded oh see"
+    ],
+    "Humanae Vitae": [
+      "humane a vita",
+      "humanae vita"
+    ],
+    "Gaudium et Spes": [
+      "gaudium at spes",
+      "gowdy um et spes"
+    ],
+    "agape": [
+      "a gap",
+      "agapay"
+    ],
+    "Pax Christi": [
+      "packs christie",
+      "pax christie"
+    ],
+    "CAFOD": [
+      "kaffod",
+      "cafe odd",
+      "caff odd"
+    ]
+  }
+}

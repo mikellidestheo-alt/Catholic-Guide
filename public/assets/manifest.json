@@ -1,0 +1,185 @@
+{
+ "version": 1,
+ "bust": {
+  "file": "bust.webp",
+  "depth": "depth.webp",
+  "size": [
+   1024,
+   1024
+  ],
+  "bbox": [
+   233,
+   81,
+   785,
+   959
+  ],
+  "pivot": [
+   512,
+   960
+  ]
+ },
+ "crop": {
+  "x": 360,
+  "y": 250,
+  "w": 320,
+  "h": 420
+ },
+ "flowLimit": 31.0,
+ "backdrop": {
+  "file": "backdrop.webp",
+  "size": [
+   1600,
+   900
+  ]
+ },
+ "layers": [
+  {
+   "name": "mouth_eh",
+   "region": "mouth",
+   "file": "layers/mouth_eh.webp",
+   "flow": "layers/mouth_eh.flow.png"
+  },
+  {
+   "name": "mouth_ah",
+   "region": "mouth",
+   "file": "layers/mouth_ah.webp",
+   "flow": "layers/mouth_ah.flow.png"
+  },
+  {
+   "name": "mouth_fv",
+   "region": "mouth",
+   "file": "layers/mouth_fv.webp",
+   "flow": "layers/mouth_fv.flow.png"
+  },
+  {
+   "name": "mouth_ee",
+   "region": "mouth",
+   "file": "layers/mouth_ee.webp",
+   "flow": "layers/mouth_ee.flow.png"
+  },
+  {
+   "name": "mouth_oo",
+   "region": "mouth",
+   "file": "layers/mouth_oo.webp",
+   "flow": "layers/mouth_oo.flow.png"
+  },
+  {
+   "name": "mouth_smile",
+   "region": "mouth",
+   "file": "layers/mouth_smile.webp",
+   "flow": "layers/mouth_smile.flow.png"
+  },
+  {
+   "name": "mouth_stern",
+   "region": "mouth",
+   "file": "layers/mouth_stern.webp",
+   "flow": "layers/mouth_stern.flow.png"
+  },
+  {
+   "name": "mouth_wry",
+   "region": "mouth",
+   "file": "layers/mouth_wry.webp",
+   "flow": "layers/mouth_wry.flow.png"
+  },
+  {
+   "name": "mouth_rest",
+   "region": "mouth",
+   "file": "layers/mouth_rest.webp",
+   "flow": "layers/mouth_rest.flow.png"
+  },
+  {
+   "name": "mouth_mid",
+   "region": "mouth",
+   "file": "layers/mouth_mid.webp",
+   "flow": "layers/mouth_mid.flow.png"
+  },
+  {
+   "name": "mouth_osoft",
+   "region": "mouth",
+   "file": "layers/mouth_osoft.webp",
+   "flow": "layers/mouth_osoft.flow.png"
+  },
+  {
+   "name": "gaze_left",
+   "region": "eyes",
+   "file": "layers/gaze_left.webp",
+   "flow": "layers/gaze_left.flow.png"
+  },
+  {
+   "name": "gaze_right",
+   "region": "eyes",
+   "file": "layers/gaze_right.webp",
+   "flow": "layers/gaze_right.flow.png"
+  },
+  {
+   "name": "gaze_up",
+   "region": "eyes",
+   "file": "layers/gaze_up.webp",
+   "flow": "layers/gaze_up.flow.png"
+  },
+  {
+   "name": "gaze_down",
+   "region": "eyes",
+   "file": "layers/gaze_down.webp",
+   "flow": "layers/gaze_down.flow.png"
+  },
+  {
+   "name": "brows_raised",
+   "region": "upper",
+   "file": "layers/brows_raised.webp"
+  },
+  {
+   "name": "brows_furrowed",
+   "region": "upper",
+   "file": "layers/brows_furrowed.webp"
+  },
+  {
+   "name": "brow_left",
+   "region": "upper",
+   "file": "layers/brow_left.webp"
+  },
+  {
+   "name": "brow_right",
+   "region": "upper",
+   "file": "layers/brow_right.webp"
+  },
+  {
+   "name": "eyes_half",
+   "region": "upper",
+   "file": "layers/eyes_half.webp"
+  },
+  {
+   "name": "eyes_closed",
+   "region": "upper",
+   "file": "layers/eyes_closed.webp"
+  },
+  {
+   "name": "stern_up",
+   "region": "upper",
+   "file": "layers/stern_up.webp"
+  },
+  {
+   "name": "wry_up",
+   "region": "upper",
+   "file": "layers/wry_up.webp"
+  }
+ ],
+ "anchors": {
+  "mouth": [
+   512,
+   562
+  ],
+  "eyeL": [
+   455,
+   348
+  ],
+  "eyeR": [
+   570,
+   348
+  ],
+  "brow": [
+   522,
+   320
+  ]
+ }
+}
