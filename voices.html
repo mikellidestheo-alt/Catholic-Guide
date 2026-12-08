@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Catholic Guide — voice audition</title>
+<link rel="stylesheet" href="/src/voices/voices.css" />
+</head>
+<body>
+<main>
+  <header>
+    <h1>Voice audition</h1>
+    <p class="muted">Pick the guide’s voice. Everything here runs in this browser; nothing is sent anywhere except the one-off model download.</p>
+  </header>
+  <section class="panel">
+    <label for="sample">Sample line</label>
+    <textarea id="sample" rows="3">Catholics believe every human life is sacred, because each person is made in the image of God. The Catechism and the encyclical Evangelium Vitae explain this teaching.</textarea>
+  </section>
+  <section class="panel" id="phononPanel">
+    <h2>Phonon <span class="chip">recommended: fast on any laptop</span></h2>
+    <p class="muted">Phonon 31M by Gradium (Apache 2.0). About 44 MB the first time, kept in this browser afterwards. The voices are listed closest to Kokoro’s George first (measured on pitch, steadiness and tone colour).</p>
+    <div class="row"><button id="phLoad" class="btn primary">Load Phonon</button><button id="georgeBtn" class="btn" disabled title="Plays Kokoro's George for comparison (needs the Kokoro model below)">▶ Kokoro George, for comparison</button></div>
+    <div class="olderRow"><label for="phOlder"><b>Deeper, older voice</b></label>
+      <select id="phOlder"><option value="0">Off</option><option value="0.35">Light</option><option value="0.65">Medium</option><option value="1">Strong</option></select>
+      <label class="olderTremor"><input id="phTremor" type="checkbox" /> faint tremor of age</label>
+      <span class="muted">Applies to every ▶ Play below, and is saved with “Use this”.</span></div>
+    <div id="phStatus" class="status muted" role="status"></div>
+    <table id="phGrid"><thead><tr><th>Voice</th><th>Speed 0.85</th><th>Speed 0.90</th><th>Speed 1.00</th><th></th></tr></thead><tbody></tbody></table>
+    <p id="phChosen" class="muted"></p>
+  </section>
+  <h2 class="sub">Kokoro <span class="chip">natural, but slow on a school laptop</span></h2>
+  <section class="panel" id="load">
+    <div class="row">
+      <button id="loadBtn" class="btn primary">Load voice model</button>
+      <label class="inline">Quality
+        <select id="dtype"><option value="auto">Automatic</option><option value="q8">q8 (better)</option><option value="q4">q4 (faster)</option></select>
+      </label>
+      <button id="benchBtn" class="btn" disabled>Run speed test (q8 vs q4)</button>
+    </div>
+    <div id="status" class="status muted" role="status">The model is about 90 MB the first time and is kept in this browser afterwards.</div>
+    <div class="bar" hidden><div id="barFill"></div></div>
+    <pre id="bench" class="bench" hidden></pre>
+  </section>
+  <section class="panel">
+    <table id="grid"><thead><tr><th>Voice</th><th>Speed 0.85</th><th>Speed 0.90</th><th>Speed 1.00</th><th></th></tr></thead><tbody></tbody></table>
+    <p id="chosen" class="muted"></p>
+  </section>
+</main>
+<script type="module" src="/src/voices/main.ts"></script>
+</body>
+</html>

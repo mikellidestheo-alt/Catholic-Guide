@@ -1,0 +1,25 @@
+{
+  "_help": "Respellings sent to the voice instead of the real word. Subtitles and the transcript keep the real spelling. Matching ignores capital letters. Write each as ONE word an English reader would say correctly, with no hyphens. Test changes on the Voice audition page. Kokoro does not use the 'words' list, only its own 'kokoro' list.",
+  "words": {
+    "Magisterium": "Majisteereeum",
+    "Imago": "Imahgo",
+    "agape": "ahgahpay",
+    "Gaudium": "Gowdeeum",
+    "Humanae": "Hoomahnay",
+    "Vitae": "Veetay",
+    "Evangelium": "Evanjeleeum",
+    "Laudato": "Lowdahto",
+    "Fratelli": "Fratellee",
+    "Tutti": "Tootee",
+    "Aetate": "Ayitahtay",
+    "Soubirous": "Soobeeroo",
+    "Lourdes": "Loord",
+    "Compostela": "Kompostella",
+    "Kyrie": "Keereeay",
+    "eleison": "elayeeson",
+    "Aquinas": "Akwynas",
+    "Ecclesia": "Ekleezeea"
+  },
+  "kokoro": {},
+  "azure": {}
+}

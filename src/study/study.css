@@ -1,0 +1,207 @@
+/* The study page: a calm chapel look. Parchment and stone, Marian blue, a little gold; an arched portrait.
+   Overrides the dark control-panel palette from ui/base.css. */
+:root {
+  --bg: #f4efe4; --surface: #fffdf8; --surface-2: #efe8da; --border: #dfd5c2; --border-strong: #c9bba1;
+  --text: #22252e; --muted: #6a675f; --accent: #1f3a6b; --accent-ink: #fff; --gold: #a9853a;
+  --danger: #a33a2f; --danger-bg: #f8e3df; --ok: #3d7a3a; --warn: #8a5a00; --info: #1f5d8f;
+  --night: #141b2e;
+  --radius: 12px; --focus: 0 0 0 3px rgba(31,58,107,.35);
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+html, body { background: var(--bg); color: var(--text); font: 16px/1.55 var(--sans); height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; }
+button, select, .mode { touch-action: manipulation; } /* no double-tap zoom on iPad */
+body { background-image: radial-gradient(ellipse at 20% -10%, #fffaf0 0%, transparent 60%), radial-gradient(ellipse at 100% 110%, #e9e0cd 0%, transparent 55%); }
+
+.btn { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+@media (hover: hover) { .btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--accent); } }
+.btn:active:not(:disabled) { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (hover: hover) { .btn.primary:hover:not(:disabled) { background: #284a85; } }
+.btn.primary:active:not(:disabled) { background: #284a85; }
+.btn.ghost { background: transparent; }
+.btn.small { min-height: 44px; font-size: 15px; padding: 0 14px; } /* 44px: Apple's minimum touch target */
+input[type=text], input[type=password], select, textarea { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+/* 17px and up: Safari zooms the page into any field with smaller text */
+input[type=text], input[type=password], select, textarea { font-size: 17px; min-height: 44px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+/* The page fills the screen exactly; only the conversation scrolls. --vvh is the visible height (it shrinks
+   when the iPad keyboard opens; set in main.ts from visualViewport). */
+.app { display: flex; flex-direction: column; height: var(--vvh, 100dvh); max-width: 1366px; margin: 0 auto;
+  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left)); overflow: hidden; }
+
+/* header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 10px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.mark { width: 34px; height: 40px; border-radius: 17px 17px 4px 4px; background: linear-gradient(160deg, #2b4f8f, var(--accent)); position: relative; flex: none; box-shadow: inset 0 0 0 2px rgba(255,255,255,.15); }
+.mark::before, .mark::after { content: ""; position: absolute; background: var(--gold); left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 1px; }
+.mark::before { width: 3px; height: 20px; }
+.mark::after { width: 13px; height: 3px; margin-top: -4px; }
+.top h1 { font-family: var(--serif); font-size: 26px; line-height: 1.1; color: var(--accent); }
+.sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.chip.practice { border-color: var(--gold); color: #6d5317; background: #fbf3df; min-height: 40px; padding: 4px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+
+/* layout */
+/* Landscape (iPad held sideways, laptops): the guide on the left, the conversation on the right. */
+.layout { display: grid; grid-template-columns: minmax(300px, 40%) 1fr; gap: 20px; flex: 1; min-height: 0; padding-bottom: 14px; }
+.side { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.portrait { position: relative; flex: 1 1 auto; min-height: 180px; width: 100%; max-height: 640px; border-radius: 210px 210px var(--radius) var(--radius); overflow: hidden; background: var(--night);
+  box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--border-strong), 0 18px 40px -18px rgba(20,27,46,.55); }
+.portrait canvas { width: 100%; height: 100%; display: block; }
+.portrait.no-face::after { content: "The picture can't be shown on this device, but the guide still works."; position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: #cfd6e6; font-size: 14px; }
+.subtitle { position: absolute; left: 6%; right: 6%; bottom: 7%; text-align: center; color: #fff; font-size: 17px; text-shadow: 0 1px 3px #000, 0 0 12px rgba(0,0,0,.8); pointer-events: none; }
+.state-badge { position: absolute; top: 16%; left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: rgba(20,27,46,.75); color: #e9eefb; font-size: 13px; backdrop-filter: blur(4px); }
+.state-badge:empty { display: none; }
+.voice-load { position: absolute; left: 10%; right: 10%; bottom: 6%; display: grid; gap: 6px; padding: 8px 12px; border-radius: 10px; background: rgba(20,27,46,.8); color: #e9eefb; font-size: 13px; }
+.voice-load .bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); overflow: hidden; }
+.voice-load .bar span { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s; }
+
+.controls { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+.controls label { margin: 0; }
+.strip { display: contents; }
+.short { display: none; }
+.disclaimer.short { display: none; }
+/* four modes: two by two in the narrow side column, one row where there is room */
+.modes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border-strong); border-radius: 10px; overflow: hidden; }
+.mode { min-height: 44px; border: 0; background: var(--surface); color: var(--text); font-size: 15px; }
+.mode[aria-checked="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+.tools { gap: 8px; }
+.toggle[aria-pressed="false"] { color: var(--muted); }
+.hint { display: none; margin: 4px 0 0; font-size: 15px; color: var(--muted); line-height: 1.5; }
+
+/* conversation */
+.chat { display: flex; flex-direction: column; min-height: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.log { list-style: none; margin: 0; padding: 18px 18px 8px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
+.msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; font-size: 17px; }
+.log > * { flex-shrink: 0; } /* messages keep their full height; the list scrolls instead */
+.msg p { margin: 0 0 .5em; } .msg p:last-child { margin-bottom: 0; }
+.msg ul { margin: .2em 0 .5em; padding-left: 1.2em; }
+.msg .who { display: block; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--muted); margin-bottom: 2px; }
+.msg .meta { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.msg.guide { align-self: flex-start; background: #f3f5fa; border: 1px solid #dde3ef; border-top-left-radius: 4px; }
+.msg.guide .who { color: var(--accent); }
+.msg.student { align-self: flex-end; background: #fbf3df; border: 1px solid #eadbb4; border-top-right-radius: 4px; }
+.note { align-self: center; font-size: 12px; color: var(--muted); }
+.typing { display: inline-flex; gap: 4px; padding: 4px 0; }
+.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: .35; animation: blink 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 50% { opacity: 1; } }
+
+.notice { margin: 0 18px 8px; padding: 8px 12px; border-radius: 10px; font-size: 14px; background: #eef3fb; color: var(--info); border: 1px solid #cfdcf0; }
+.notice[data-level="warn"] { background: #fdf3df; color: var(--warn); border-color: #efd9a8; }
+.notice[data-level="error"] { background: var(--danger-bg); color: var(--danger); border-color: #edc3bc; }
+
+.ask { display: flex; gap: 10px; align-items: flex-end; padding: 12px 14px; border-top: 1px solid var(--border); background: #fcfaf5; }
+.ask textarea { resize: none; min-height: 48px; max-height: 160px; line-height: 1.4; padding-top: 11px; padding-bottom: 11px; }
+.ask-buttons { display: flex; gap: 8px; }
+.btn.icon { width: 48px; min-height: 48px; padding: 0; display: grid; place-items: center; }
+.btn.icon svg { width: 22px; height: 22px; fill: currentColor; }
+.btn.icon.live { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1.4s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(163,58,47,.2); } }
+#sendBtn { min-height: 48px; padding: 0 20px; }
+.disclaimer { margin: 0; padding: 0 14px 10px; font-size: 12px; color: var(--muted); background: #fcfaf5; }
+
+/* dialogs */
+.dialog { border: 1px solid var(--border-strong); border-radius: 16px; padding: 22px; width: min(440px, calc(100vw - 32px)); background: var(--surface); color: var(--text); box-shadow: 0 30px 80px -30px rgba(20,27,46,.6); }
+.dialog::backdrop { background: rgba(20,27,46,.45); backdrop-filter: blur(2px); }
+.dialog h2 { font-family: var(--serif); color: var(--accent); font-size: 24px; margin-bottom: 12px; }
+.dialog label { margin-top: 12px; }
+.dialog label.check { display: flex; gap: 8px; align-items: center; color: var(--text); font-size: 14px; }
+.row.end { justify-content: flex-end; margin-top: 18px; }
+.safeguard h2 { color: var(--accent); }
+.safeguard ul { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+.safeguard li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: #f3f5fa; border: 1px solid #dde3ef; }
+.safeguard li span { color: var(--muted); font-size: 14px; }
+
+/* iPad held upright (and other tall screens): the portrait and the controls share a band at the top,
+   the conversation fills the rest. */
+@media (orientation: portrait) and (min-width: 600px) {
+  .modes { grid-template-columns: repeat(4, 1fr); }
+  .layout { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 14px; }
+  .side { flex-direction: row; align-items: stretch; }
+  .portrait { flex: none; width: auto; height: 34vh; min-height: 0; max-height: none; aspect-ratio: 4 / 5; }
+  .controls { flex: 1; align-content: start; }
+  .hint { display: block; }
+}
+
+/* Phones held upright (iPhone, Android): an app layout that fills the screen. The face sits in an arch at the
+   top, the topic and a scrolling row of modes and tools under it, and the conversation takes the rest with the
+   text box at the bottom, clear of the home bar. Nothing but the conversation scrolls. */
+@media (max-width: 599px) {
+  .app { padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left)); }
+  .top { padding: 8px 2px 6px; gap: 8px; }
+  .brand { gap: 8px; min-width: 0; }
+  .mark { width: 26px; height: 31px; }
+  .mark::before { height: 15px; } .mark::after { width: 10px; }
+  .top h1 { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { display: none; }
+  .top-actions { gap: 4px; flex-wrap: nowrap; }
+  .top-actions .btn.small { padding: 0 10px; }
+  .chip.practice { padding: 4px 10px; font-size: 13px; }
+  .long, .disclaimer.long { display: none; } .short { display: inline; } .disclaimer.short { display: block; }
+  .chip.practice { white-space: nowrap; }
+  .layout { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding-bottom: 6px; }
+  .side { gap: 8px; }
+  .portrait { flex: none; height: clamp(140px, 27vh, 280px); max-height: none; min-height: 0; border-radius: 150px 150px var(--radius) var(--radius);
+    box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--border-strong), 0 12px 28px -16px rgba(20,27,46,.55); }
+  .state-badge { top: 10%; }
+  .subtitle { font-size: 15px; bottom: 6%; }
+  .controls { padding: 0; gap: 6px; background: none; border: 0; }
+  .controls > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .strip { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px; margin: -2px; scroll-snap-type: x proximity; }
+  .strip::-webkit-scrollbar { display: none; }
+  .modes { display: flex; gap: 6px; background: none; border: 0; border-radius: 0; overflow: visible; flex: none; }
+  .mode { flex: none; min-height: 40px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 999px; white-space: nowrap; scroll-snap-align: start; }
+  .tools { flex: none; flex-wrap: nowrap; gap: 6px; }
+  .tools .btn.small { min-height: 40px; border-radius: 999px; white-space: nowrap; }
+  .hint { display: none; }
+  .chat { border-radius: 14px; }
+  .log { padding: 12px 10px 6px; gap: 10px; }
+  .msg { max-width: 92%; font-size: 16px; padding: 8px 12px; }
+  .notice { margin: 0 10px 6px; }
+  .ask { padding: 8px; gap: 6px; }
+  .ask textarea { min-height: 44px; padding: 10px 12px; }
+  .btn.icon { width: 44px; min-height: 44px; }
+  #sendBtn { min-height: 44px; padding: 0 16px; }
+  .disclaimer { padding: 0 10px 6px; font-size: 11px; line-height: 1.35; }
+  /* keyboard open: a small face strip stays (he is still listening), the rest goes */
+  body.kb .portrait { height: 84px; border-radius: 42px 42px 12px 12px; }
+  body.kb .top { display: none; }
+}
+
+@media (max-width: 379px) { .mark { display: none; } .top h1 { font-size: 18px; } }
+
+/* Phones held sideways (and other short landscape screens): the face beside the conversation, everything compact. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .top { padding: 4px 0 2px; }
+  .top h1 { font-size: 18px; }
+  .sub, .hint, .disclaimer { display: none; }
+  .disclaimer.short { display: block; padding: 0 8px 4px; font-size: 11px; }
+  .mark { width: 22px; height: 26px; }
+  .layout { grid-template-columns: minmax(220px, 36%) 1fr; gap: 10px; padding-bottom: 4px; }
+  .side { gap: 6px; overflow-y: auto; }
+  .portrait { flex: 1 1 auto; min-height: 120px; border-radius: 120px 120px var(--radius) var(--radius); }
+  .controls { padding: 6px; gap: 6px; }
+  .controls > label { display: none; }
+  .mode, .btn.small { min-height: 40px; font-size: 14px; }
+  .strip { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .strip::-webkit-scrollbar { display: none; }
+  .modes { display: flex; gap: 6px; background: none; border: 0; overflow: visible; flex: none; }
+  .mode { flex: none; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 999px; white-space: nowrap; }
+  .tools { flex: none; flex-wrap: nowrap; }
+  .tools .btn.small { border-radius: 999px; white-space: nowrap; }
+  .log { padding: 10px; }
+  .ask { padding: 6px 8px; }
+  body.kb .portrait { min-height: 0; }
+}
+
+/* the on-screen keyboard is open: make room for the conversation and the text box */
+body.kb .controls, body.kb .top .sub, body.kb .disclaimer { display: none; }
+@media (orientation: portrait) and (min-width: 600px) { body.kb .portrait { height: 16vh; } }
+@media (orientation: landscape) { body.kb .top { padding: 6px 0 4px; } }
+
+@media (prefers-reduced-motion: reduce) { .log { scroll-behavior: auto; } }
