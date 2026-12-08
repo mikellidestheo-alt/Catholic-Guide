@@ -97,12 +97,11 @@
     <label for="code">Class code</label>
     <input id="code" type="password" autocomplete="off" placeholder="The code your teacher gave you" />
     <label for="voiceSel">Voice</label>
-    <select id="voiceSel"></select>
-    <label for="naturalSel">Hesitations</label>
-    <select id="naturalSel">
-      <option value="off">Off</option>
-      <option value="full">The odd "well…", "hmmm" or "um"</option>
-    </select>
+    <div class="row voice-pick">
+      <select id="voiceSel"></select>
+      <button id="voiceHear" type="button" class="btn small" aria-label="Hear this voice">Hear it</button>
+    </div>
+    <p id="voiceHint" class="muted small" aria-live="polite"></p>
     <label for="lengthSel">Answer length</label>
     <select id="lengthSel">
       <option value="short">Short</option>

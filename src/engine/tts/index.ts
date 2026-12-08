@@ -103,7 +103,7 @@ export class TtsEngine {
     const a = this.active;
     if (a.kind !== "pcm") throw new Error("This voice plays directly in the browser");
     if (!a.ready) await this.init(() => {});
-    const natural = ctx ? this.settings.voice.natural ?? "off" : "off";
+    const natural = ctx ? this.settings.voice.natural ?? "full" : "off";
     const spoken = this.respell(hesitate(text, natural, !!ctx?.first));
     const key = await hashKey(a.cacheKey() + "|" + spoken);
     const t0 = performance.now();

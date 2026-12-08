@@ -60,6 +60,13 @@ export class PhononProvider implements PcmProvider {
     return { pcm: sp.audio, sampleRate: sp.sampleRate, charTimes: wordsToCharTimes(text, sp.words) };
   }
 
+  /** A short sample in any of the voices (the voice picker); does not change the chosen voice. */
+  async preview(voice: string, text: string, signal?: AbortSignal): Promise<PcmResult> {
+    if (!this.model) await this.init(() => {});
+    const sp = await this.model!.speak(text, { voice, speed: this.cfg.speed, seed: seedOf(text), signal });
+    return { pcm: sp.audio, sampleRate: sp.sampleRate };
+  }
+
   dispose() { void this.model?.close(); this.model = null; this.ready = false; this.loading = null; }
 }
 

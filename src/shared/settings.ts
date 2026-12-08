@@ -23,6 +23,8 @@ export function loadSettings(): Settings {
   // The Worker address is part of the site, not a personal choice: always use the site's own value,
   // so a browser that saved a blank (or old) address earlier cannot fall back to practice mode.
   if ((defaults as unknown as Settings).workerUrl) s.workerUrl = (defaults as unknown as Settings).workerUrl;
+  // Hesitations are not a personal choice: the site's setting (content/settings.json) always applies.
+  s.voice.natural = (defaults as unknown as Settings).voice.natural;
   const az = s.voice?.azure;
   // Azure's speed has no box of its own: it used to be copied from the Phonon/Kokoro speed box (0.9), then
   // defaulted to 0.95, 0.92, then 0.94 (D62, D63, D66); it is now 1 (no slowdown, D67). Browsers on an earlier default move on.

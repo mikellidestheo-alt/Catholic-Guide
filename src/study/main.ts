@@ -286,12 +286,46 @@ const dlg = $<HTMLDialogElement>("settings");
 const voiceSel = $<HTMLSelectElement>("voiceSel");
 const PHONON_VOICES = ["Hugh", "Spencer", "Edwin", "Teddy", "Toby", "Alfie", "Master Aldric"];
 voiceSel.innerHTML = PHONON_VOICES.map((v) => `<option value="phonon:${v}">${v}</option>`).join("") + `<option value="none">No voice (text only)</option>`;
+// Voice picker: choosing a voice (or pressing "Hear it") plays a short sample in that voice.
+const PREVIEW_TEXT = "Choose me if you prefer this voice.";
+const voiceHint = $("voiceHint");
+let previewSrc: AudioBufferSourceNode | null = null, previewCtx: AudioContext | null = null, previewTimer: number | undefined, previewTok = 0;
+const previewCache = new Map<string, { pcm: Float32Array; sr: number }>();
+function stopPreview() { try { previewSrc?.stop(); } catch { /* already stopped */ } previewSrc = null; }
+async function playPreview() {
+  const v = voiceSel.value;
+  stopPreview();
+  if (!v.startsWith("phonon:")) { voiceHint.textContent = ""; return; }
+  const voice = v.split(":")[1], tok = ++previewTok;
+  try {
+    let clip = previewCache.get(voice);
+    if (!clip) {
+      voiceHint.textContent = tts.phonon.ready ? "One moment…" : "Loading the voices (a one-off download)…";
+      const r = await tts.phonon.preview(voice, PREVIEW_TEXT);
+      clip = { pcm: tts.fx(r.pcm, r.sampleRate), sr: r.sampleRate };
+      previewCache.set(voice, clip);
+    }
+    if (tok !== previewTok) return; // another voice was chosen meanwhile
+    previewCtx ??= new AudioContext();
+    if (previewCtx.state === "suspended") await previewCtx.resume();
+    const buf = previewCtx.createBuffer(1, clip.pcm.length, clip.sr);
+    buf.copyToChannel(clip.pcm as Float32Array<ArrayBuffer>, 0);
+    const src = previewCtx.createBufferSource();
+    src.buffer = buf; src.connect(previewCtx.destination); src.start();
+    previewSrc = src; voiceHint.textContent = "";
+  } catch (e) {
+    if (tok === previewTok) voiceHint.textContent = `The voice sample could not play (${(e as Error).message}).`;
+  }
+}
+voiceSel.addEventListener("change", () => { window.clearTimeout(previewTimer); previewTimer = window.setTimeout(() => void playPreview(), 250); });
+$("voiceHear").addEventListener("click", () => void playPreview());
+dlg.addEventListener("close", () => { previewTok++; stopPreview(); voiceHint.textContent = ""; });
+
 function openSettings() {
   $<HTMLInputElement>("code").value = getSessionCode();
   voiceSel.value = settings.voice.provider === "none" ? "none" : `phonon:${settings.voice.phonon.voice}`;
-  if (!voiceSel.value) voiceSel.value = "phonon:Hugh";
+  if (!voiceSel.value) voiceSel.value = "phonon:Master Aldric";
   $<HTMLSelectElement>("lengthSel").value = tutor.length;
-  $<HTMLSelectElement>("naturalSel").value = settings.voice.natural === "full" ? "full" : "off";
   $<HTMLInputElement>("subsChk").checked = settings.subtitles;
   $("settingsInfo").textContent = !llm.canUseClaude
     ? "Practice mode: this copy of the page is not connected to Claude yet, so the answers are canned examples."
@@ -310,7 +344,6 @@ dlg.addEventListener("close", () => {
   if (v === "none") next.voice.provider = "none";
   else { next.voice.provider = "phonon"; next.voice.phonon.voice = v.split(":")[1]; }
   next.subtitles = $<HTMLInputElement>("subsChk").checked;
-  next.voice.natural = $<HTMLSelectElement>("naturalSel").value as Settings["voice"]["natural"];
   tutor.length = $<HTMLSelectElement>("lengthSel").value as ReplyLength; savePrefs();
   settings = next; saveSettings(settings); tts.update(settings);
   stage?.apply({ t: "subtitles", on: settings.subtitles });
