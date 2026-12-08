@@ -269,7 +269,7 @@ document.querySelectorAll<HTMLButtonElement>(".mode").forEach((b) => b.addEventL
   const m = b.dataset.mode as ModeId;
   const was = tutor.mode;
   tutor.setMode(m); savePrefs();
-  if ((m === "quiz" || m === "exam") && was !== m) { unlock(); void loadVoice(); void tutor.startMode(m); }
+  if (m === "quiz" && was !== m) { unlock(); void loadVoice(); void tutor.startMode(m); }
 }));
 
 $("newBtn").addEventListener("click", () => {

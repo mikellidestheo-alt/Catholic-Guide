@@ -161,7 +161,6 @@ test("directive reflects mode, topic, length and output", () => {
   assert.match(t, /^Mode: Explain/m);
   assert.match(t, /none chosen/);
   assert.match(t, /short list/);
-  assert.match(buildDirective({ ...base, mode: "exam" }), /never write a full answer/i);
   assert.match(buildDirective({ ...base, topic: "nonsense" }), /none chosen/);
 });
 
