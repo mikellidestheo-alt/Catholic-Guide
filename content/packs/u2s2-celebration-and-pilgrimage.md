@@ -94,3 +94,17 @@ Divergent views on pilgrimage in general: Baptists and many Protestants do not s
 - Divergent views: some question the miracles or see Lourdes as too commercial (souvenir shops); some Protestants (including many Baptists) object that devotion to Mary distracts from Christ; Catholics reply that Mary always points to her Son.
 
 Key terms: pilgrimage, pilgrim, shrine, apparition, Holy Sepulchre, Via Dolorosa, Stations of the Cross, St Peter's Basilica, Jubilee, Holy Door, Walsingham, Holy House, Slipper Chapel, Holy Mile, Lourdes, Grotto, Immaculate Conception, malades, ecumenical.
+
+## Department revision booklet: extra points students are expected to know (Paper 2, Section 2)
+Written in our own words from the department's booklet.
+
+### 2.1 Extra
+- Christians have many festivals, including saints' days (not kept by some Protestants because of their belief in the priesthood of all believers). The two most important are Christmas and Easter.
+- Christmas celebrates the birth of Jesus, the coming of the Incarnation. In the UK and USA: presents, nativity plays, cards with religious themes, time with family. Preceded by Advent (the time leading up to Christmas; a candle is lit on each Sunday of Advent. The booklet calls this a Paschal candle, but the usual Advent practice is the Advent wreath; the Paschal candle belongs to Easter and is also used at baptisms. REVIEW: the department to confirm which wording to teach). Many Catholics and Anglicans attend midnight mass on Christmas Eve. Celebrations vary around the world.
+- Easter celebrates the death and resurrection of Jesus. Preceded by Lent (the time leading up to Easter: 40 days of fasting, giving up one or more things, recalling Jesus' 40 days and nights in the desert tempted by the devil). Holy Week (the last week of Jesus' life): Palm Sunday (palm crosses), Maundy Thursday (the Last Supper, remembered through the eucharist), Good Friday (church services remember the death of Jesus), Easter Sunday (services and eggs symbolising new life).
+
+### 2.2 Extra
+- A pilgrimage is a physical journey with spiritual and religious significance. Reasons: devotion, being close to where key events happened, or experiencing a miracle.
+- Lourdes (France): where the Virgin Mary appeared to the shepherdess Bernadette; many recorded miracles at the grotto; people go to be healed. Walsingham (Norfolk): a place of a vision of Mary and of healing for Catholics, near a site important to Anglicans, so it also has ecumenical value and an opportunity for interfaith dialogue.
+- Jerusalem and Bethlehem matter to Christians of many denominations. Bethlehem: Jesus' birthplace; the Church of the Nativity includes the Grotto of the Nativity. Jerusalem: where he taught and ministered, died and lived; he visited as a boy (spoke to rabbis in the Temple) and at Passover for the week leading to his death, so pilgrims remember Holy Week. Sites: the Garden of Gethsemane (where Jesus prayed before arrest; visited for contemplation and prayer); the Church of the Holy Sepulchre (said to be on the site of the crucifixion and burial); the Garden Tomb, just outside the walls (others believe it marks the death and resurrection); the Via Dolorosa (the path Jesus took carrying the cross; pilgrims walk it, especially on Good Friday, to the Holy Sepulchre); the Church of the Ascension (marks the Ascension forty days after the resurrection; a stone inside is believed to bear his footprint).
+- Key words: pilgrimage, relic (an item or bone belonging to a saint), reliquary (where a relic is kept).
