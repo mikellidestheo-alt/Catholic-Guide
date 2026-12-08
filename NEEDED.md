@@ -1,81 +1,39 @@
-# What is needed from the school
+# What is still needed
 
-The engine, study page and Worker are built. The items below have to come from you before students use the guide. They are listed in order of importance.
+## Done (thank you)
+- **Safeguarding lead:** Elena Smilas. She is shown on screen whenever a student says something worrying.
+- **Syllabus choices:**
+  - Peace and conflict: the Iraq War, Afghanistan, and Sudan and Darfur; Pax Christi as the peace organisation.
+  - Festivals: Christmas and Easter.
+  - Pilgrimage: Jerusalem, the Vatican, Walsingham and Lourdes.
+  - Leaders and authority: Jesus and the Pope, with the Catechism as an authority, and Martin Luther King as the divergent (Baptist) example.
+  - Local church: none, so the guide uses a typical Catholic parish church, with St Peter's Basilica as the international building.
+- **Exam material:** used to write `content/packs/exam.md` in our own words: both papers' formats, marks, timings and levels, the department's PEE and D-J-C-D-J methods, and about 50 original practice questions.
+  - The papers, mark schemes and revision guides themselves are **not** in the repository, because they are copyright and the site is public.
+- **Knowledge packs:** all seven are written (`content/packs/`).
+- **Character name:** Brother Anselm.
+- **Anthropic key:** created.
 
-## 1. Safeguarding (needed before any student uses it)
+## Still needed
 
-- **Who students should contact.** The name and contact route of your Designated Safeguarding Lead, or the exact wording to show on screen. This goes in `content/settings.json` → `safeguarding`.
-- **Helplines.** Check which ones to list for your country. Childline and 999/112 are there now.
-- **Policy.** The school's position on:
-  - students using an AI study tool;
-  - parental consent;
-  - the fact that typed questions go to Anthropic. The Worker stores nothing.
-- **A reviewer.** An RS teacher or chaplain to sign off the persona, the knowledge packs and the evaluation results.
+### 1. The portrait art
+Use the master prompt in **ART-PROMPT.md** with the Gemini Flow agent (square 1:1).
+- Upload the 24 images to `assets/original/`, or send them in the chat. I then process them and tune the animation.
+- Until then, the page shows the Socrates bust as a placeholder.
 
-How safeguarding works now:
-- A browser check catches first-person disclosures, such as "my dad hits me" or "I want to die". Those messages are **never sent to the AI**.
-- The AI can also raise a `[[safeguard]]` tag itself.
-- Either way, the student sees a calm panel with the contacts above. Nothing is reported automatically to anyone. Decide whether that is acceptable, or whether you want something more.
+### 2. Deploy the Worker (when you're ready)
+Follow SETUP.md steps 1 to 4. Cloudflare needs nothing from me in advance; you need:
+- your new Anthropic key, as the Worker secret `ANTHROPIC_API_KEY`;
+- your class code, as the Worker secret `SESSION_CODE`. Type it only into Cloudflare and into the app on each iPad, never into a GitHub file;
+- the Worker address. Tell me only if it is not `https://catholic-guide.mikellidestheo.workers.dev`.
 
-## 2. Your centre's syllabus choices
+### 3. A content review by an RS teacher
+- Read the packs in `content/packs/`. Search for **REVIEW** first: those lines are details that may have changed or that I could not confirm, such as:
+  - the current status of the UK assisted-dying bill;
+  - the latest news from Sudan;
+  - the number of recognised Lourdes cures.
+- Check the persona (`content/persona.md`).
+- Read the results of the live evaluation (SETUP.md, "Run the evaluation"). Paste the summary back to me and I'll fix whatever it shows.
 
-The specification leaves these choices to the school. Without them the guide falls back on common examples and says so.
-
-| Topic | Choice needed | Pack file |
-|---|---|---|
-| Paper 1, 3.1 | The **three current conflicts** you study | `u1s3-peace-and-conflict.md` |
-| Paper 1, 3.2 | The **religious peace organisation**, e.g. Pax Christi or CAFOD | `u1s3-peace-and-conflict.md` |
-| Paper 1, 4.1–4.5 | Any local or named examples you want used | `u1s4-rights-equality-justice.md` |
-| Paper 2, 1.2 | Which **leaders or figures** you teach, e.g. St Peter, St Paul, St Francis, St Teresa of Calcutta, St Óscar Romero | `u2s1-origins-and-community.md` |
-| Paper 2, 2.1 | Which **festivals** you teach | `u2s2-celebration-and-pilgrimage.md` |
-| Paper 2, 2.2 | The **two pilgrimage sites**, e.g. Lourdes and Rome, or Walsingham, or Jerusalem | `u2s2-celebration-and-pilgrimage.md` |
-| Paper 2, 3.1 | Your **local church**, and the **national or international building** (e.g. St Peter's Basilica) | `u2s3-worship-and-practice.md` |
-
-## 3. Exam material
-
-- **Sample assessment materials and mark schemes.** Add one or two recent papers too.
-  - With these, the guide can coach the real question types, command words and mark bands in **Exam practice** mode.
-  - Without them it gives general advice only and does not invent a format.
-- **Your department's teaching notes or revision sheets,** if you have them. Send your own material, not copied textbook chapters.
-
-Once items 2 and 3 arrive, I write the seven knowledge packs (`content/packs/`). The RS reviewer then checks them.
-
-## 4. The portrait: one character, 23 images
-
-Until these arrive, the page shows the Socrates bust as a placeholder.
-
-### Rules for the whole set
-
-- Make all 23 images at **1024×1024**.
-- Make them in **one tool**, for example Google Flow, as **edits of a single base image**.
-- Framing, lighting, pose and background must stay pixel-identical. Only the named feature may change. If the head or camera moves between images, the set cannot be used.
-
-### The base image
-
-- **Character:** a fictional friar or priest of about 45–60. He must **not** look like any real person, pope or saint.
-- **Framing:** head and shoulders, facing the camera, mouth closed, with a kind, neutral expression.
-- **Background:** a plain, smooth, dark-charcoal gradient.
-- **Face:** the mouth and lips must be fully visible, so a short beard at most and no hand near the face. No glasses.
-- **Clothing:** hood down; a plain habit or clerical collar. A simple wooden cross is fine.
-- **Position:** eyes at about y≈353 px and the mouth at about y≈562 px, with the face about as large as in the Socrates set. I can supply a guide overlay.
-
-### The edits
-
-| Group | Images |
-|---|---|
-| Base | `base` |
-| Mouth (11) | `mouth_eh`, `mouth_ah`, `mouth_fv`, `mouth_ee`, `mouth_oo`, `mouth_rest_open`, `mouth_mid`, `mouth_o_soft`, `talk_smile`, `talk_stern` (a concerned, serious mouth), `smile_wry` (a gentle warm smile) |
-| Eyes (6) | `eyes_half`, `eyes_closed`, `eyes_look_left`, `eyes_look_right`, `eyes_look_up`, `eyes_look_down` |
-| Brows (4) | `brows_raised`, `brows_furrowed`, `brow_raise_left`, `brow_raise_right` |
-| Mood (1) | `stern`: concerned or serious |
-| Backdrop | A softly lit chapel, cloister or study at **16:9**, low detail. It is shown blurred. |
-
-If it helps, I can write the exact prompt for each image.
-
-## 5. Accounts and names
-
-- **A new Anthropic Console workspace and key with a monthly spend limit.** Steps are in SETUP.md, step 2.
-- **Your Cloudflare account** for the new `catholic-guide` Worker (SETUP.md, step 3).
-- **A class code**, stored as the Worker secret `SESSION_CODE`.
-- **The character's name.** "Brother Anselm" is a placeholder (`content/settings.json` → `characterName`).
-- **Voice.** Phonon needs **no** key or account. Pick the voice on `voices.html`; the default is Hugh.
+### 4. On each iPad
+Add to Home Screen, enter the class code, and turn the voice on once on Wi-Fi (SETUP.md step 5).

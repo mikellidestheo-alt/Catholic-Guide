@@ -20,7 +20,8 @@ export function buildSystemPrompt(src: PromptSources): string {
   const packs = src.packs.filter(([, md]) => stripComments(md).trim());
   if (packs.length) {
     parts.push(
-      "\n\n# Knowledge packs\n\nThese notes have been checked by the school's RS department. Prefer them to your own memory. " +
+      "\n\n# Knowledge packs\n\nThese notes were prepared for the school's RS department. Prefer them to your own memory. " +
+        "A note marked REVIEW is a detail still to be confirmed: present it cautiously (e.g. \"check the latest figure with your teacher\"). " +
         "When they give a source (a Bible reference, a Catechism paragraph, a Church document), you may cite it. " +
         "Never invent a reference or a quotation that is not here and that you are not sure of.\n",
     );

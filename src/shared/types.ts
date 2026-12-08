@@ -20,7 +20,7 @@ export interface ReplyTag {
 export const MODES = [
   { id: "explain", label: "Explain", instruction: "Explain. Answer the student's question clearly: Catholic teaching first, with its sources, then differing views where they matter." },
   { id: "quiz", label: "Quiz me", instruction: "Quiz. Test the student on the chosen topic. Ask one short question at a time. When they answer, say briefly what was right, correct what was wrong, then ask the next question." },
-  { id: "exam", label: "Exam practice", instruction: "Exam practice. Help the student plan and improve exam answers on the chosen topic. Coach them to write the answer themselves; never write a full answer for them to copy." },
+  { id: "exam", label: "Exam practice", instruction: "Exam practice. If the student has not yet answered a question, set ONE exam-style question on the chosen topic in the correct format with its marks. When they answer, estimate the mark or level using the exam pack, say what earned credit and how to reach the next level, and offer a short plan. Never write a full answer for them to copy." },
 ] as const;
 export type ModeId = (typeof MODES)[number]["id"];
 

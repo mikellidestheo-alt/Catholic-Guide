@@ -32,8 +32,8 @@ export class LlmSelector {
     if (u) return u;
     return this.devProxy ? import.meta.env.BASE_URL.replace(/\/$/, "") + "/api" : "";
   }
-  /** Practice mode: no Worker address, or practice was chosen in settings. */
-  get practice() { return !this.getSettings().useClaude || !this.url(); }
+  /** Practice mode: no Worker address, practice chosen in settings, or no class code typed in yet. */
+  get practice() { return !this.getSettings().useClaude || !this.url() || (!this.devProxy && !getSessionCode()); }
   /** true when a Worker address (or dev proxy) exists, so the switch can go to Claude. */
   get canUseClaude() { return !!this.url(); }
   provider(): ChatProvider { return this.practice ? this.mock : this.worker; }

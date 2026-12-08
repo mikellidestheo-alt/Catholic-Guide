@@ -75,6 +75,8 @@ export class Tutor {
 
   /** Budget mode keeps spoken answers short on a slow device: the wait grows with the length. */
   private effectiveLength(): ReplyLength {
+    // Marking an exam answer needs room: the estimate, what earned credit, how to improve, and a short plan.
+    if (this.mode === "exam") return "long";
     return this.settings.performance === "budget" && this.d.voiceOn() && this.length === "long" ? "normal" : this.length;
   }
 
@@ -95,12 +97,17 @@ export class Tutor {
     await this.generate(userTurnText(text), this.effectiveLength(), 1);
   }
 
-  /** "Quiz me" with nothing typed yet: ask for the first question. */
-  async startQuiz() {
+  /** "Quiz me" or "Exam practice" chosen: the guide asks the first question without waiting to be typed to. */
+  async startMode(mode: "quiz" | "exam") {
     if (this.busy) this.stop();
-    this.mode = "quiz";
-    this.d.session.add({ kind: "note", text: "Quiz started." });
-    await this.generate("(The student pressed Start quiz. Ask the first question.)", "short", 1);
+    this.mode = mode;
+    if (mode === "quiz") {
+      this.d.session.add({ kind: "note", text: "Quiz started." });
+      await this.generate("(The student pressed Quiz me. Ask the first question.)", "short", 1);
+    } else {
+      this.d.session.add({ kind: "note", text: "Exam practice started." });
+      await this.generate("(The student pressed Exam practice. Set one exam-style question, in the correct format with its marks, on the chosen topic, or on any topic if none is chosen. Tell them to write their answer and send it for marking.)", "short", 1);
+    }
   }
 
   // ───────── generation ─────────
@@ -116,7 +123,7 @@ export class Tutor {
 
     const directive = buildDirective(this.info(length));
     const messages: ChatTurn[] = [...this.d.session.history, { role: "user", content: userContent }, { role: "system", content: directive }];
-    const call: ChatCall = { system: content.systemPrompt, messages, model: s.model, maxTokens: s.maxTokens[length], effort: s.effort, thinking: s.thinking };
+    const call: ChatCall = { system: content.systemPrompt, messages, model: s.model, maxTokens: this.mode === "exam" ? Math.max(s.maxTokens[length], s.maxTokens.long) : s.maxTokens[length], effort: s.effort, thinking: s.thinking };
 
     let tag: ReplyTag = { ...DEFAULT_TAG };
     const entry = this.d.session.add({ kind: "guide", text: "", streaming: true, mode: this.mode, topic: this.topic });

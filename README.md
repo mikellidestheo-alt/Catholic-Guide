@@ -1,6 +1,6 @@
 # Catholic Guide
 
-A talking-head revision companion for **Edexcel International GCSE Religious Studies (Modular), Issue 1 (2023)**. Students open it on their own devices and ask a friendly, fictional friar about the **Catholic view** on any topic in:
+A talking-head revision companion for **Edexcel International GCSE Religious Studies (Modular), Issue 1 (2023)**. Students open it on their **iPads** (it also works on laptops and phones) and ask Brother Anselm, a friendly, fictional friar, about the **Catholic view** on any topic in:
 - **Paper 1** (Unit 1: Beliefs and Values), 26 sub-topics;
 - **Paper 2** (Unit 2: The Religious Community), 6 sub-topics.
 
@@ -16,7 +16,7 @@ It is built on the engine of the Socrates talking head:
 - **Pick a topic** (optional), or just ask.
 - **Explain:** clear answers with sources (Bible, Catechism, Church documents) and differing views.
 - **Quiz me:** one question at a time, with feedback on each answer.
-- **Exam practice:** coaching on how to plan and improve an answer. The guide will not write the essay for the student.
+- **Exam practice:** Brother Anselm sets a real-style exam question (Paper 1 parts (a)-(d), Paper 2 parts (a)-(c)), then gives an estimated mark or level, says what earned credit and how to reach the next level, and plans with the department's PEE and D-J-C-D-J methods. He will not write the essay for the student.
 - **Speak or type.** The voice can be turned off, or the page set to text only.
 
 **Safety:** first-person disclosures (abuse, self-harm and the like) are caught in the browser and never sent to the AI. Both the browser and the AI can show a safeguarding panel with the school's contacts.
@@ -27,17 +27,17 @@ The conversation is kept only on the student's device. The Worker stores nothing
 
 | Part | State |
 |---|---|
-| Study page, voice, lip-sync, modes, safeguarding panel | Built and tested |
+| Study page, voice, lip-sync, modes, safeguarding panel | Built and tested; tuned for iPad (portrait and landscape, keyboard, home-screen app, audio unlock) |
 | Worker (class code, per-browser rate limit, Haiku only) | Built and tested; needs deploying (SETUP.md) |
-| Persona and syllabus map (all 32 sub-topics) | Drafted; needs RS review |
-| Knowledge packs (`content/packs/`) | **Empty**: waiting for the centre's choices (NEEDED.md) |
-| Portrait | **Placeholder** (Socrates bust): waiting for the art (NEEDED.md) |
-| Evaluation set | Starter set of 52 items; grow it to about 100 |
+| Persona, syllabus map, seven knowledge packs, exam pack | Written with the school's choices; needs RS review (search for REVIEW) |
+| Portrait | **Placeholder** (Socrates bust): waiting for the art (ART-PROMPT.md) |
+| Evaluation set | 104 items; mock run done; live run after the key is added (SETUP.md) |
 
 ## Documents
 
 - **SETUP.md:** how to deploy, in a browser, with no terminal.
-- **NEEDED.md:** what the school needs to supply (safeguarding, syllabus choices, art, accounts).
+- **NEEDED.md:** what is done and what is still needed.
+- **ART-PROMPT.md:** the master prompt for making the portrait images.
 - **PLAN.md:** the full plan and its phases.
 
 ## For developers

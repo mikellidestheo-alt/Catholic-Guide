@@ -17,7 +17,7 @@ ALLOWED_ORIGINS = "https://mikellidestheo-alt.github.io"
 # Azure Speech region (not secret). The key, AZURE_SPEECH_KEY, is a dashboard Secret.
 AZURE_SPEECH_REGION = "northeurope"
 MAX_TOKENS_CAP = "1000"
-RATE_LIMIT_PER_MIN = "12"
+RATE_LIMIT_PER_MIN = "20"
 
 # Optional: Cloudflare's built-in rate limiter. The Worker already limits each
 # browser to RATE_LIMIT_PER_MIN in memory; uncomment for a stronger limit.

@@ -7,6 +7,7 @@ import pack4 from "../../content/packs/u1s4-rights-equality-justice.md?raw";
 import pack5 from "../../content/packs/u2s1-origins-and-community.md?raw";
 import pack6 from "../../content/packs/u2s2-celebration-and-pilgrimage.md?raw";
 import pack7 from "../../content/packs/u2s3-worship-and-practice.md?raw";
+import examPack from "../../content/packs/exam.md?raw";
 import setpiecesMd from "../../content/setpieces.md?raw";
 import fallbackMd from "../../content/fallback-lines.md?raw";
 import pronunciations from "../../content/pronunciations.json";
@@ -22,7 +23,10 @@ export const characterName: string = (settingsJson as { characterName?: string }
 const named = (md: string) => md.replace(/\{\{name\}\}/g, characterName);
 
 const packTexts = [pack1, pack2, pack3, pack4, pack5, pack6, pack7];
-export const packs: Array<[string, string]> = SECTIONS.map((s, i) => [`Paper ${s.paper}: ${s.title}`, packTexts[i]]);
+export const packs: Array<[string, string]> = [
+  ...SECTIONS.map((s, i): [string, string] => [`Paper ${s.paper}: ${s.title}`, packTexts[i]]),
+  ["Exam technique and marking", examPack],
+];
 
 /** Everything editable under content/, parsed once at start-up. */
 export const content = {

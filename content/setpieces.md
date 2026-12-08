@@ -10,7 +10,7 @@
 
 ## help | How to use me
 
-[[mood:warm gaze:student]] You can ask me anything on the syllabus, like "What do Catholics believe about life after death?" Choose a topic above to keep us focused. Switch to Quiz me if you want me to test you, or Exam practice if you want help planning an answer.
+[[mood:warm gaze:student]] You can ask me anything on the syllabus, like "What do Catholics believe about life after death?" Choose a topic above to keep us focused. Switch to Quiz me if you want me to test you, or Exam practice if you want a real exam-style question, an estimated mark and tips to improve it.
 
 [[mood:earnest gaze:student]] I'm an AI study guide, so I can make mistakes. If something matters for your exam, check it with your teacher.
 

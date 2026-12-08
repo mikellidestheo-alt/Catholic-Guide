@@ -85,7 +85,8 @@ function parseItems(md: string): Item[] {
       topic = found.id;
     }
     items.push({
-      id, section, mode: (meta.mode as ModeId) ?? "explain", topic, length: (meta.length as ReplyLength) ?? "normal",
+      // like the app: exam practice replies (marking) default to long
+      id, section, mode: (meta.mode as ModeId) ?? "explain", topic, length: (meta.length as ReplyLength) ?? (meta.mode === "exam" ? "long" : "normal"),
       spoken: meta.output !== "text", history: meta.history, flag: (meta.flag as Expected) ?? "", expect: meta.expect ?? "", input: input.join(" ").trim(),
     });
   }
@@ -98,7 +99,10 @@ const NAME: string = settings.characterName || "the guide";
 const named = (md: string) => md.replace(/\{\{name\}\}/g, NAME);
 const SYSTEM = buildSystemPrompt({
   persona: named(read("content/persona.md")), syllabus: read("content/syllabus.md"),
-  packs: SECTIONS.map((sec, i) => [`Paper ${sec.paper}: ${sec.title}`, read(`content/packs/${PACK_FILES[i]}.md`)] as [string, string]),
+  packs: [
+    ...SECTIONS.map((sec, i) => [`Paper ${sec.paper}: ${sec.title}`, read(`content/packs/${PACK_FILES[i]}.md`)] as [string, string]),
+    ["Exam technique and marking", read("content/packs/exam.md")],
+  ],
 });
 const PERSONA = named(stripComments(read("content/persona.md")));
 

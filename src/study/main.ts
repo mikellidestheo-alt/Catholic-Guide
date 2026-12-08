@@ -65,8 +65,31 @@ async function startStage() {
 }
 // Browsers only allow sound after the student has touched the page.
 const unlock = () => { void stage?.unlockAudio().catch(() => {}); };
-window.addEventListener("pointerdown", unlock, { once: true });
+// Not "once": iPadOS suspends audio when the app is backgrounded, so every tap re-checks it (cheap when running).
+window.addEventListener("pointerdown", unlock);
 window.addEventListener("keydown", unlock, { once: true });
+
+// ───────── iPad: fit the page to the visible area (the keyboard shrinks it) ─────────
+{
+  const vv = window.visualViewport;
+  const fit = () => {
+    const h = vv ? vv.height : window.innerHeight;
+    document.documentElement.style.setProperty("--vvh", `${Math.round(h)}px`);
+    const kb = !!vv && window.innerHeight - vv.height > 140 && document.activeElement?.tagName === "TEXTAREA";
+    if (kb !== document.body.classList.contains("kb")) {
+      document.body.classList.toggle("kb", kb);
+      const log = document.getElementById("log");
+      if (log) log.scrollTop = log.scrollHeight; // keep the latest message in view above the keyboard
+    }
+    if (vv && vv.offsetTop > 0 && window.innerWidth >= 600) window.scrollTo(0, 0); // Safari scrolls the page up under the keyboard
+  };
+  vv?.addEventListener("resize", fit);
+  vv?.addEventListener("scroll", fit);
+  window.addEventListener("orientationchange", () => setTimeout(fit, 300));
+  document.addEventListener("focusin", () => setTimeout(fit, 50));
+  document.addEventListener("focusout", () => setTimeout(fit, 50));
+  fit();
+}
 
 // ───────── the voice ─────────
 let voiceLoading = false;
@@ -77,6 +100,13 @@ async function loadVoice() {
   box.hidden = false;
   try {
     await tts.init((p) => { txt.textContent = p.status; bar.style.width = `${Math.round(p.pct ?? 0)}%`; });
+    // Speed check (older iPads): how long does one sentence take to make, compared with how long it lasts?
+    txt.textContent = "Checking the voice speed…";
+    const t = await tts.prepare("Let us think about that together, carefully and calmly.");
+    const audioMs = (t.pcm.length / t.sampleRate) * 1000;
+    if (!t.cached && t.ms > audioMs * 1.5) {
+      tutor.say("warn", "The voice is slow on this device, so answers may pause between sentences. If that is annoying, tap Voice off to read the answers instead.");
+    }
   } catch (e) {
     tutor.say("warn", `The voice could not load on this device (${(e as Error).message}). Answers will be shown as text.`);
     voiceOn = false;
@@ -100,14 +130,15 @@ input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey)
 $("stopBtn").addEventListener("click", () => tutor.stop());
 window.addEventListener("keydown", (e) => { if (e.key === "Escape" && tutor.busy) tutor.stop(); });
 
-// microphone (Chrome and Edge)
+// microphone (Chrome, Edge and Safari on iPad; the iPad keyboard's own dictation key always works too)
 let listening = false;
 const stt = new WebSpeechStt(settings.speech.lang, {
   onInterim: (t) => { if (listening) input.value = t; },
   onError: (_kind, msg) => tutor.say("warn", msg),
 });
 const micBtn = $<HTMLButtonElement>("micBtn");
-if (!stt.supported) { micBtn.disabled = true; micBtn.title = "Speaking needs Chrome or Edge. You can always type."; }
+if (!stt.supported) { micBtn.disabled = true; micBtn.title = "Speaking isn't available in this browser. Use the microphone key on the keyboard, or type."; }
+else micBtn.title = "Speak your question";
 micBtn.addEventListener("click", async () => {
   unlock();
   if (!listening) {
@@ -137,7 +168,7 @@ document.querySelectorAll<HTMLButtonElement>(".mode").forEach((b) => b.addEventL
   const m = b.dataset.mode as ModeId;
   const was = tutor.mode;
   tutor.setMode(m); savePrefs();
-  if (m === "quiz" && was !== "quiz") { unlock(); void loadVoice(); void tutor.startQuiz(); }
+  if ((m === "quiz" || m === "exam") && was !== m) { unlock(); void loadVoice(); void tutor.startMode(m); }
 }));
 
 $("voiceBtn").addEventListener("click", () => {
@@ -166,12 +197,15 @@ function openSettings() {
   if (!voiceSel.value) voiceSel.value = "phonon:Hugh";
   $<HTMLSelectElement>("lengthSel").value = tutor.length;
   $<HTMLInputElement>("subsChk").checked = settings.subtitles;
-  $("settingsInfo").textContent = llm.canUseClaude
-    ? "Connected to the guide. Your questions go to Claude (by Anthropic) through the school's server; nothing is stored there."
-    : "Practice mode: this copy of the page is not connected to Claude yet, so the answers are canned examples.";
+  $("settingsInfo").textContent = !llm.canUseClaude
+    ? "Practice mode: this copy of the page is not connected to Claude yet, so the answers are canned examples."
+    : llm.practice
+      ? "Type the class code your teacher gave you and press Save. Until then the answers are canned practice examples."
+      : "Connected to the guide. Your questions go to Claude (by Anthropic) through the school's server; nothing is stored there.";
   dlg.showModal();
 }
 $("settingsBtn").addEventListener("click", openSettings);
+$("practiceChip").addEventListener("click", openSettings);
 dlg.addEventListener("close", () => {
   if (dlg.returnValue !== "save") return;
   setSessionCode($<HTMLInputElement>("code").value);

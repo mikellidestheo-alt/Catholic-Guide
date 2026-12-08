@@ -140,8 +140,12 @@ test("prompt: system prompt is stable, comment-free and skips empty packs", () =
   assert.match(p, /\[\[safeguard\]\]/);
   assert.match(p, /mood:MOOD gaze:GAZE/);
 });
-test("prompt: stays well inside the 100K-token price step (rough 4 chars per token)", () => {
-  const p = buildSystemPrompt(src);
+const PACK_FILES = ["u1s1-universe-creation-humans", "u1s2-life-and-death", "u1s3-peace-and-conflict", "u1s4-rights-equality-justice",
+  "u2s1-origins-and-community", "u2s2-celebration-and-pilgrimage", "u2s3-worship-and-practice", "exam"];
+test("prompt: with every real pack, stays well inside the 100K-token price step (rough 4 chars per token)", () => {
+  const real = PACK_FILES.map((f): [string, string] => [f, read(`content/packs/${f}.md`)]);
+  for (const [f, md] of real) assert.ok(md.replace(/<!--[\s\S]*?-->/g, "").trim().length > 2000, `pack ${f} is empty`);
+  const p = buildSystemPrompt({ ...src, packs: real });
   assert.ok(p.length / 4 < 90_000, `about ${Math.round(p.length / 4)} tokens`);
 });
 
@@ -157,7 +161,7 @@ test("directive reflects mode, topic, length and output", () => {
   assert.match(t, /^Mode: Explain/m);
   assert.match(t, /none chosen/);
   assert.match(t, /short list/);
-  assert.match(buildDirective({ ...base, mode: "exam" }), /never write a full answer/);
+  assert.match(buildDirective({ ...base, mode: "exam" }), /never write a full answer/i);
   assert.match(buildDirective({ ...base, topic: "nonsense" }), /none chosen/);
 });
 

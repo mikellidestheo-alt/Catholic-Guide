@@ -4,7 +4,7 @@
   "_characterName": "The guide's name, shown on the page and used everywhere {{name}} appears in content/persona.md and the set lines. A placeholder until the school chooses one.",
   "useClaude": true,
   "_useClaude": "true = use Claude when a Worker address is set and the student has typed the class code. false = practice mode (canned replies).",
-  "workerUrl": "",
+  "workerUrl": "https://catholic-guide.mikellidestheo.workers.dev",
   "_workerUrl": "Paste the Cloudflare Worker address here after deploying it (see SETUP.md), e.g. https://catholic-guide.yourname.workers.dev . Empty = practice mode, or the local /api under npm run dev.",
   "model": "claude-haiku-5-5",
   "modelOptions": [
@@ -25,7 +25,7 @@
   "speech": {
     "provider": "webspeech",
     "lang": "en-GB",
-    "_provider": "The microphone uses the browser's speech recognition (Chrome and Edge; the audio is processed by the browser maker, e.g. Google). Typing always works."
+    "_provider": "The microphone uses the browser's speech recognition (Safari on iPad, Chrome and Edge; the audio is processed by the browser maker: Apple on an iPad). Typing always works."
   },
   "voice": {
     "provider": "phonon",
@@ -89,8 +89,8 @@
     "message": "It sounds like something difficult may be going on. You don't have to deal with it alone. Please talk to a teacher or another adult you trust as soon as you can.",
     "contacts": [
       {
-        "name": "Your school's Designated Safeguarding Lead",
-        "detail": "TO BE FILLED IN BY THE SCHOOL: name and how to reach them"
+        "name": "Elena Smilas, Designated Safeguarding Lead",
+        "detail": "Talk to her in school, or ask any teacher to find her for you."
       },
       {
         "name": "Childline (UK)",
@@ -101,6 +101,6 @@
         "detail": "Call 999 (UK) or 112 (Cyprus and the EU)"
       }
     ],
-    "_safeguarding": "Shown on screen when a student says something that may be a safeguarding concern. The school must fill in its own contact and check the helplines for its country before students use the page."
+    "_safeguarding": "Shown on screen when a student says something that may be a safeguarding concern. Check the helplines are right for the students' country."
   }
 }

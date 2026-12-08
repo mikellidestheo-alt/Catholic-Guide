@@ -44,10 +44,19 @@ export class Player {
   async unlock() {
     if (!this.audioEnabled) return;
     if (!this.ctx) {
+      // iPad/iPhone: play through the speaker even when the device is set to silent (Safari 16.4+).
+      const nav = navigator as Navigator & { audioSession?: { type: string } };
+      if (nav.audioSession) { try { nav.audioSession.type = "playback"; } catch { /* older Safari */ } }
       this.ctx = new AudioContext({ latencyHint: "interactive" });
       this.gain = this.ctx.createGain();
       this.gain.connect(this.ctx.destination);
+      // iOS only fully unlocks Web Audio once a sound has started inside the tap: play one silent sample.
+      const silent = this.ctx.createBufferSource();
+      silent.buffer = this.ctx.createBuffer(1, 1, 22050);
+      silent.connect(this.ctx.destination);
+      silent.start(0);
     }
+    // "interrupted" is Safari's state after a phone call, Siri or switching apps.
     if (this.ctx.state !== "running") await this.ctx.resume();
   }
 

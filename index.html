@@ -4,7 +4,15 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex" />
-<meta name="theme-color" content="#1f2a44" />
+<meta name="theme-color" content="#f4efe4" />
+<!-- iPad: "Add to Home Screen" opens it full screen like an app (and Safari keeps its storage) -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Brother Anselm" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
 <title>Catholic Guide — IGCSE RS revision</title>
 </head>
 <body>
@@ -18,14 +26,14 @@
       </div>
     </div>
     <div class="top-actions">
-      <span id="practiceChip" class="chip practice" hidden title="Canned answers: no connection to Claude">Practice mode</span>
+      <button id="practiceChip" type="button" class="chip practice" hidden title="Canned answers until the class code is entered. Tap to open Settings.">Practice mode</button>
       <button id="newBtn" class="btn ghost small" type="button">New conversation</button>
       <button id="settingsBtn" class="btn ghost small" type="button" aria-haspopup="dialog">Settings</button>
     </div>
   </header>
 
   <main class="layout">
-    <section class="guide" aria-label="The guide">
+    <section class="side" aria-label="The guide">
       <div class="portrait">
         <canvas id="stage" aria-hidden="true"></canvas>
         <div id="subtitle" class="subtitle" aria-hidden="true"></div>
@@ -51,6 +59,7 @@
           <button id="stopBtn" type="button" class="btn small" disabled>Stop</button>
           <button id="helpBtn" type="button" class="btn small ghost">How to use</button>
         </div>
+        <p class="hint"><strong>Explain</strong>: ask anything about the Catholic view. <strong>Quiz me</strong>: quick questions to test yourself. <strong>Exam practice</strong>: a real-style exam question, then an estimated mark and how to improve.</p>
       </div>
     </section>
 
@@ -61,14 +70,14 @@
         <label for="input" class="sr-only">Your question</label>
         <textarea id="input" rows="2" placeholder="Ask a question, e.g. What do Catholics believe about life after death?"></textarea>
         <div class="ask-buttons">
-          <button id="micBtn" type="button" class="btn icon" aria-pressed="false" title="Speak your question (Chrome or Edge)">
+          <button id="micBtn" type="button" class="btn icon" aria-pressed="false" title="Speak your question">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
             <span class="sr-only">Microphone</span>
           </button>
           <button id="sendBtn" type="submit" class="btn primary">Ask</button>
         </div>
       </form>
-      <p class="disclaimer">An AI study guide: it can make mistakes. Check anything important with your teacher. Your conversation stays on this device.</p>
+      <p class="disclaimer">An AI study guide: it can make mistakes. Check anything important with your teacher. Your conversation stays on this device. Spoken questions are turned into text by your browser's maker (Apple on an iPad).</p>
     </section>
   </main>
 </div>

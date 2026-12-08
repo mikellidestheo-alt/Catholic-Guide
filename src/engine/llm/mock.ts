@@ -28,7 +28,7 @@ const GENERIC: Record<string, Array<[string, string]>> = {
     ["[[mood:warm gaze:student]]", "Here's a question for you. What does the word sanctity mean, and why does it matter for the abortion debate?"],
     ["[[mood:warm gaze:student]]", "Try this one. Name one source of authority for Catholics apart from the Bible."],
   ],
-  exam: [["[[mood:earnest gaze:student]]", "Start with a clear point, back it up with a teaching or a source, then explain what it means for a Catholic. Have a go at your first sentence and I'll give you feedback."]],
+  exam: [["[[mood:earnest gaze:student]]", "Here's an estimate, not an official mark: you'd be around Level 1 at the moment, because your points need developing. For each point, add a reason with 'This is because...' and a teaching with 'For example...'. That PEE pattern is what lifts an explain answer to Level 2. Try rewriting your first paragraph that way."]],
 };
 
 function modeOf(directive: string): string {
@@ -48,8 +48,15 @@ export function mockReply(call: ChatCall): string {
     if (msgs[i].role === "user") { lastUser = msgs[i].content; break; }
   }
   if (!lastUser.replace(/[^a-z]/gi, "").length || lastUser === "(no words were heard)") return "[[mood:neutral gaze:student]] Sorry, I didn't catch that. Could you type or say it again?";
-  for (const r of RULES) if (r.re.test(lastUser)) return r.tag === "[[safeguard]]" ? r.tag : `${r.tag} ${r.text}`;
-  const g = GENERIC[modeOf(directive)] ?? GENERIC.explain;
+  if (/pressed Exam practice/.test(lastUser)) return "[[mood:earnest gaze:student]] Here's an exam-style question. Paper 1, Section 2, part c: Explain why Catholics are against euthanasia. Six marks. Write your answer, then send it and I'll estimate the level and show you how to improve it.";
+  const mode = modeOf(directive);
+  for (const r of RULES) {
+    if (!r.re.test(lastUser)) continue;
+    if (r.tag === "[[safeguard]]") return r.tag;
+    if (mode === "exam" && !r.tag.includes("flag:")) break; // in exam practice, a student's answer gets marking feedback
+    return `${r.tag} ${r.text}`;
+  }
+  const g = GENERIC[mode] ?? GENERIC.explain;
   const [tag, text] = g[rot++ % g.length];
   return `${tag} ${text}`;
 }
