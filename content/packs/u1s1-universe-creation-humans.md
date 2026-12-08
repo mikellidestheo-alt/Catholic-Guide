@@ -170,3 +170,56 @@ Key terms: cosmological argument, design argument, contingency, religious experi
 - Some believers lose faith because of great suffering; others find faith grows stronger.
 
 Key terms: natural evil, moral evil, inconsistent triad, theodicy, free will defence, privation, soul-making, omnipotence, benevolence.
+
+## Department revision booklet: extra points students are expected to know (Section 1)
+Written in our own words from the department's booklet. Use these alongside the points above, and name the scholars when they fit the question.
+
+### 1.1 Extra
+- Genesis 1: six days then rest on the seventh; humans made on day six in God's image with dominion and told to "be fruitful and multiply". Genesis 2: no timescale; the Garden of Eden; Adam made from dust and given life by God's breath (a soul); Eve made from Adam's rib as his "helper", after Adam had named the animals (acting as steward).
+- Contradictions inside the creation stories are a reason to reject a literal reading: the order of humans and animals differs between Genesis 1 and 2, and in Genesis 1 plants appear (day 3) before the sun (day 4), which science says is impossible. Liberals read the stories as myths that stress human dependence on God.
+- Literalist = reads Scripture word for word. Liberal = interprets Scripture. Day-Age Creationist (often Catholics): a "day" can mean an age, helped by the Hebrew word *yom*, which can mean a long period.
+- John 1: God creates through the Word (Logos), who is with God and is God; John 1:14 the Word becomes flesh in Jesus (the Incarnation). Paul calls Jesus the "second Adam", linking creation and salvation.
+- Science: the Big Bang billions of years ago; humans by evolution over a very long time (Darwin). The mechanism is impersonal and often violent, as well as the timescale being very different from a literal reading.
+- Scholars: Darwin (evolution); John Polkinghorne (a priest and scientist who tries to reconcile science and theology).
+
+### 1.2 Extra
+- Image of God and the soul: Quakers see the "spark of God" in all living things, not only humans. Evolution seems to threaten human uniqueness: at what point in natural selection did humans become "ensouled"? Image of God and soul usually go with free will: the first disobedience was Adam and Eve eating the forbidden fruit (Genesis 3) after the snake tempted them.
+- Augustine (a dualist: body and soul are two separate things) read Genesis literally: Adam and Eve's rebellion put the body in rebellion against the soul (concupiscence), passed on to everyone as original sin. Only God's grace and baptism can reverse it.
+- Pelagius, Augustine's opponent, denied original sin. Aquinas, against Augustine, held that body and soul are unified: a hylomorphist (humans are soul and body together, inseparably), not a dualist.
+- Dawkins: an atheist and materialist; all that exists is material, with no evidence of souls.
+- Existentialism (19th/20th century): humans are born with no fixed nature and create their own meaning. Sartre: "existence precedes essence", so people are defined by their choices, not by body, soul or both.
+
+### 1.3 Extra
+- Root of wrongdoing: Augustine says the Fall; the saying "pride before the Fall" suggests Adam and Eve's pride (wanting to be like God) led them to eat from the Tree of Knowledge. Others suggest greed (for knowledge). Weakness: relies on a literal reading, which Darwin challenges; Darwin would see theft and violence as part of the struggle to survive and reproduce, not moral matters.
+- Hobbes: humans are naturally selfish and cooperate only when it benefits them. Rousseau: humans are naturally kind. For both, wrongdoing comes when the "social contract" breaks down, through selfishness, greed or ignorance.
+- Freud: humans are naturally destructive because of the "id", the part of the unconscious ruled by sex and violence. Jim Fallon (neuroscientist): wrongdoing comes from a mix of genes (e.g. the "warrior gene") and abuse in early childhood.
+- Key words: sin (rebellion against God); original sin (born with the effects of the Fall); mortal sin (grave, e.g. murder; cuts you off from God unless repented); venial sin (less serious, e.g. lying); repentance (asking forgiveness); concupiscence (body against soul, only put right by grace); grace (God's help).
+
+### 1.4 Extra
+- Augustine: Adam and Eve had free will and chose to disobey, which damaged human freedom. We inherit original sin and a disordered will; *akrasia* (weakness of will): the soul gives in to the body's temptations. We can only be saved by God's grace, given because Jesus' death paid the debt of sin; God gives it to some and not others for reasons known only to him: predestination. Calvin goes further: God predestines the "elect" (saved) and the "reprobate" (damned), preserving God's transcendence (even apparently bad people may be saved and vice versa).
+- Other Christians stress that being made in God's image implies free will; some say free will is vital to solving the problem of evil. Pelagius, with no original sin, saw Jesus' life, teaching and death as an example.
+- Eternal God and free will: if God is outside time and knows the future, how can our choices be free? Boethius: God knows "eternally", with no past, present or future for him, so knowing does not cause our choice (problem: how can the Fall come before Christ's death?). Molina: God has "middle knowledge" of what would happen in every possible circumstance (problem: God knows things that are untrue, and must still know what actually happens). Hartshorne (Process Theology): God is temporal, in time, so does not know the future; this leaves room for genuine free will (libertarian freedom), but makes God less than perfect.
+- Key words: libertarian freedom (free to choose between alternatives without constraint, so we are responsible); soft determinism (responsible though partly determined); hard determinism (not responsible; actions completely determined); randomness (no regular order, so informed decisions and hard determinism are both impossible); predestination (God has decided someone's fate).
+
+### 1.5 Extra
+- Three pictures of God: the God of the Bible (like a magnified human: gets angry at Adam and Eve, changes his mind when asking Abraham to sacrifice his son then not, walks in Eden, rests on the seventh day, gives his only Son); the God of the Creeds (more precise; the Nicene Creed, 4th century, paved the way for the Trinity); the "God of the philosophers" (medieval thinkers such as Aquinas and Anselm, using Plato and Aristotle, called God omnipotent, omniscient, "perfect" in every way).
+- Nicene Creed and the Council of Nicaea (325): the Son is "of one nature" with the Father, against Arius, who said the Son was lower than God but higher than humans (Arius is a "heretic", not orthodox). Nearly all Christians accept the Trinity, apart from Arians and Unitarians.
+- Trinity: Father (creates and sustains), Son (the Incarnation, redeems by paying back human sin) and Holy Spirit (gives power and grace): one divine nature, three persons, not three gods. It is a mystery beyond logic; critics say "how can three be one?".
+- Anselm: God is "that than which nothing greater can be conceived". Problems with maximal attributes: room for free will, God entering time if eternal, things God cannot do (climb a tree, sin), and how God can be both Trinity and Simple.
+- Key words: omnipotent, omniscient, omnibenevolent, omnipresent, transcendent (above the universe), immanent (within it), eternal (no beginning or end), simple (one, no parts), personal (you can relate to) and impersonal (a force you cannot relate to).
+
+### 1.6 Extra
+- Why people believe: upbringing and faith (belief without proof); conversion (changing belief systems) through logic, a wish for more in life, or a religious experience (an unusual event with a divine cause, e.g. Paul on the road to Damascus).
+- Design (teleological) argument: Isaac Newton (the department's example): the unique human thumbprint must have a designer. William Paley: a rock needs no designer but a watch, with complex parts working to tell the time, does; the human eye is like a watch (iris, retina, lens working to see), yet humans do not make eyes, so a divine designer is needed; the universe is even more complex.
+- Challenges: Hume pushes the analogy: we know a cruise ship has a team of designers, so by analogy the universe would have a team of gods, which monotheism cannot accept. Darwin: natural selection could form the eye without a designer. Nietzsche: there is no purpose in the world.
+- Cosmological argument (Aquinas): nothing comes from nothing, so God must be the first cause. The Big Bang challenges this, but God could have caused the Big Bang.
+- Anthropic Principle (Tennant and Polkinghorne): the universe is too finely tuned for life to be chance; Dawkins answers with the multiverse theory.
+- Morality: Paul says conscience is "written on our hearts", so morality is evidence of God; H. P. Owen: "one cannot have a command without a commander".
+- Key words: monotheism, polytheism, agnosticism (unsure), atheism (unbelief), telos (purpose), cosmos (ordered universe), conscience (moral compass), anthropos (human), conversion, religious experience, faith.
+
+### 1.7 Extra
+- Logical problem of evil, the "inconsistent triad" (J. L. Mackie): God is omnipotent and omnibenevolent, yet evil and suffering exist. If he is all-powerful but not all-loving, he does not care; if all-loving but not powerful enough, he cannot stop it. Both are unacceptable to most Christians (Process theologians like Hartshorne aside). The other option is to deny that evil exists.
+- Augustine's theodicy: evil is a "privation" (lack) of good, not a thing; it comes from the Fall, when Adam and Eve misused free will and the will became distorted (concupiscence), inherited by all. Problems: a literal Genesis 3 (Darwin, contradictions), God's foreknowledge, and unfairness since God predestines only some to be saved.
+- Irenaeus: the Fall was a first stumble on the road to moral maturity; suffering helps us grow. John Hick: "soul-making": we move from God's image to his "likeness", continuing after death. Leibniz: this is the "best of all possible worlds" where every suffering has a reason that contributes to a "higher whole".
+- Evidential problem of evil: even if a theodicy answers the logical problem, is there too much suffering, and is it plausible that all of it improves people (a death camp, a child dying at birth)? Marilyn Adams: "horrendous evils". Job: suffering as part of God's mysterious plan; Job did not suffer because he was sinful; God restores him and the reason stays beyond human understanding.
+- Key words: moral evil (caused by humans), natural evil (earthquakes, hurricanes), privation, theodicy, suffering.

@@ -1,4 +1,5 @@
 import { Ambience } from "./ambience.ts";
+import { hasNotesMaterial, localNotes, makeNotes, notesToHtml, topicsOf } from "./notes.ts";
 import "../ui/base.css";
 import "./study.css";
 import { ensureIsolation } from "../ui/coi.ts";
@@ -284,6 +285,57 @@ $("helpBtn").addEventListener("click", () => { unlock(); void loadVoice(); tutor
 $("newBtn").addEventListener("click", () => {
   if (session.entries.length && !confirm("Start a new conversation? This one will be cleared from this device.")) return;
   tutor.stop(); session.clear(); tutor.setLine("greeting");
+});
+
+// ───────── my notes: printable revision notes made from this conversation ─────────
+const notesDlg = $<HTMLDialogElement>("notesDlg");
+const notesBody = $("notesBody"), notesStatus = $("notesStatus"), printSheet = $("printSheet");
+let notesAbort: AbortController | null = null;
+let notesMd = "";
+const showNotes = (md: string) => { notesMd = md; notesBody.innerHTML = notesToHtml(md); };
+$("notesBtn").addEventListener("click", async () => {
+  unlock();
+  if (!hasNotesMaterial(session.entries)) { tutor.say("info", "Chat with Brother Anselm for a little while first, then press My notes."); return; }
+  notesAbort?.abort();
+  const ac = new AbortController(); notesAbort = ac;
+  notesBody.contentEditable = "false"; showNotes("");
+  notesStatus.textContent = "Writing your notes…";
+  ($("notesPrint") as HTMLButtonElement).disabled = true; ($("notesCopy") as HTMLButtonElement).disabled = true;
+  if (!notesDlg.open) notesDlg.showModal();
+  try {
+    if (llm.practice) { showNotes(localNotes(session.entries)); notesStatus.textContent = "Practice mode: these are simple notes from your chat. With the class code, Brother Anselm writes fuller ones."; }
+    else {
+      const md = await makeNotes(llm.provider(), settings, session.entries, (t) => { if (!ac.signal.aborted) showNotes(t); }, ac.signal);
+      showNotes(md || localNotes(session.entries));
+      notesStatus.textContent = "Ready. Press Print / Save as PDF.";
+    }
+    notesBody.contentEditable = "true";
+  } catch (e) {
+    if ((e as Error).name === "AbortError") return;
+    showNotes(localNotes(session.entries));
+    notesBody.contentEditable = "true";
+    notesStatus.textContent = "Brother Anselm could not write these just now, so here is a simple version from your chat. Try again in a moment for fuller notes.";
+  } finally {
+    ($("notesPrint") as HTMLButtonElement).disabled = false; ($("notesCopy") as HTMLButtonElement).disabled = false;
+  }
+});
+$("notesClose").addEventListener("click", () => { notesAbort?.abort(); notesDlg.close(); });
+notesDlg.addEventListener("close", () => notesAbort?.abort());
+$("notesCopy").addEventListener("click", async () => {
+  const text = notesBody.innerText.trim();
+  try { await navigator.clipboard.writeText(text); notesStatus.textContent = "Copied. Paste it into your own notes."; }
+  catch { notesStatus.textContent = "Could not copy here: select the text and copy it yourself."; }
+});
+$("notesPrint").addEventListener("click", () => {
+  const d = new Date();
+  const when = d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const topics = topicsOf(session.entries);
+  printSheet.innerHTML = `<h1>Revision notes</h1><p class="ps-meta">Edexcel IGCSE Religious Studies (4RS1), Catholic Christianity · ${when}${topics ? " · " + topics.replace(/&/g, "&amp;").replace(/</g, "&lt;") : ""}</p>${notesBody.innerHTML}<p class="ps-foot">Made from a conversation with Brother Anselm. Check against your own notes and textbook.</p>`;
+  document.body.classList.add("printing-notes");
+  const done = () => { document.body.classList.remove("printing-notes"); printSheet.innerHTML = ""; window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  window.setTimeout(() => window.print(), 50);
+  window.setTimeout(done, 60000);
 });
 
 // ───────── settings ─────────

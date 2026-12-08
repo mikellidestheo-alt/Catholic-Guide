@@ -143,3 +143,27 @@ Key terms: multi-faith society, interfaith dialogue, ecumenism, evangelism, pros
 - UK government aid has been cut from 0.7% of national income to 0.5% (2021), with a plan to reach 0.3% by 2027 (REVIEW: check the current figure).
 
 Key terms: absolute poverty, relative poverty, charity, justice, compassion, universal destination of goods, preferential option for the poor, works of mercy, fair trade, CAFOD, tithing, zakat.
+
+## Department revision booklet: extra points students are expected to know (Section 4)
+Written in our own words from the department's booklet.
+
+### 4.1 Extra
+- The Universal Declaration of Human Rights (UDHR) was published by the United Nations in 1948 after the horrors of WW2 (the Holocaust), but the idea of rights goes back centuries (Thomas Paine, who wrote *The Rights of Man*; John Stuart Mill; Enlightenment thinkers like Immanuel Kant, who said each person must be treated as an end in themselves, never merely as a means, because humans are rational and autonomous). Arguably it goes back to Christianity.
+- Christian links: sanctity of life and being made in God's image; Newton's design argument (the unique thumbprint: all humans are unique); Jesus going to the marginalised (prostitutes, sinners, tax collectors); Paul: "there is neither Jew nor Greek, slave nor free, male nor female, for all are one in Christ Jesus"; God loves (agape) all humans as individuals. The UDHR Preamble speaks of "inherent dignity" (something you are born with) and "inalienable" rights (cannot be taken away).
+- Rights cover being against slavery, torture and discrimination, and for education, freedom of expression and thought, and the right to have a family. Tension: freedom of expression versus blasphemy (speaking against or mocking God or religion), e.g. the film *Life of Brian* was banned in some places; blasphemy is no longer a law in the UK or Europe, though it matters to some Christians.
+- Key words: right (something you are entitled to), responsibility (something you should do), blasphemy.
+
+### 4.2 and 4.3 Extra
+- Christianity has resources for equality: all in God's image, sanctity of life, agape ("love your neighbour as yourself", "love your enemy"), Jesus' example, Paul's "neither Jew nor Greek... all are one in Christ Jesus". Martin Luther King Jr in the 1960s used these teachings in a successful campaign for civil rights through passive resistance, and was assassinated in 1968 (the booklet says 1969; the standard date is 4 April 1968. REVIEW: department to confirm). Archbishop Desmond Tutu highlighted the plight of black people in apartheid South Africa in the 1980s. Both are non-violent examples that fit UDHR protection from discrimination.
+- Disability: some churches include people with disabilities well, such as the Elisha Foundation in the USA (welcomes disabled people to services and gives families respite care); but some point to Jesus healing disabled people to support prejudice (implying disability is something negative to be healed, rather than a difference).
+- Gender: all in God's image, yet some denominations (some Catholics) see equality of dignity, not of role: complementarians. Paul: the husband is head of the wife as Christ is head of the Church; "wives, submit to your husbands as to the Lord". Christian feminists such as Mary Daly say Christianity is male-dominated and inherently sexist and want a new vocabulary created by women. Others point to positive roles for women: mothers, wives, nuns and priests (in the Church of England).
+- Key words: prejudice (pre-judging someone), discrimination (treating someone differently because of prejudice).
+
+### 4.4 Extra
+- Three Christian approaches to other religions: exclusivism (Christianity is right and only Christians are saved: Cyprian, "no salvation outside the Church"; Pope Boniface VIII called the Church the "ark of salvation", like Noah's Ark; Jesus: "I am the way, the truth and the life"), inclusivism, pluralism.
+- Exclusivism strengths: it preserves Christ's uniqueness (the Incarnation: fully God, fully human) and makes truth and salvation clear. Weaknesses: it condemns a vast number of people (Christianity has about 2 billion followers out of about 7 billion people), including those who lived before Christ or never heard of him; unfair for a God of love.
+- Inclusivism: Christianity is true, but other religions contain some truth and their members can be saved. Justin Martyr (early Christian philosopher): Christ is the *Logos* (Word) and the *Logos Spermatikos* sowed seeds of truth in all humans before the Incarnation, so wise people such as Moses and Socrates were "Christians before Christ". Karl Rahner (modern): non-Christians who show Christ-like beliefs and behaviour are "anonymous Christians". It seems fairer but dilutes the Christ-event.
+- Pluralism: all religions are equally valid ways to salvation, like different paths up the same mountain, all expressing the same underlying reality (John Hick: phenomenal expressions of one noumenal reality).
+- Exclusivists tend to try to convert others (even other denominations: intra-religious exclusivism); inclusivists and pluralists engage in intra-faith dialogue (within the same religion) and inter-faith dialogue (between religions). Within Christianity: the World Council of Churches (the Catholic Church sends no delegate) and ecumenism, the world church movement.
+
+(The department booklet has no separate section on 4.5; the main Section 4 content above stands.)
