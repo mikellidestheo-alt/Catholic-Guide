@@ -108,6 +108,7 @@ export class Animator {
   /** speech cues: which events of the current cue have fired, and the looks they started */
   private cueRef: Cue | null = null; private cueFired = 0; private lastCueT = 0;
   private lastTalkT = -10;
+  private cueDip = 1; private pitchCue = 0;
   private lookUp = 0; private lookAside = 0; private asideSide = 1;
   private cueSmile = 0; private cueGrave = 0; private cueQ = 0;
   /** a contented settle after he finishes speaking */
@@ -216,7 +217,12 @@ export class Animator {
 
     // ---- cues from the words being said ----
     const cue = inp.cue ?? null, cueT = clamp(inp.cueT ?? 0);
-    if (cue !== this.cueRef) { this.cueRef = cue; this.cueFired = 0; this.lastCueT = 0; }
+    if (cue !== this.cueRef) {
+      this.cueRef = cue; this.cueFired = 0; this.lastCueT = 0;
+      this.cueDip = 0.5 + 0.5 * this.rng();   // no two sentences end on exactly the same fall
+      // a new thought often starts with a blink (not mid-question, not twice in a row)
+      if (cue && (inp.speaking || inp.external >= 0) && this.blinkStart < 0 && t - this.lastBlink > 1.5 && this.rng() < 0.45) this.blinkAt = t + 0.04;
+    }
     if (cue) {
       for (let i = this.cueFired; i < cue.events.length; i++) {
         const e = cue.events[i];
@@ -228,7 +234,10 @@ export class Animator {
           this.asideSide = this.rng() < 0.6 ? 1 : -1;
           this.lookAside = e.strength; this.glanceX = 0.45 * this.asideSide; this.glanceY = -0.05; this.glanceUntil = t + 0.6;
           this.pulse = 1; this.pulseAmp = 0.7; this.pulseSide = 1; this.lastPulse = t;
-        } else if (e.kind === "nod") { this.nod = Math.max(this.nod, (0.45 + 0.4 * (cue.emphasis)) * e.strength); }
+        } else if (e.kind === "nod") {
+          this.nod = Math.max(this.nod, (0.45 + 0.4 * (cue.emphasis)) * e.strength);
+          if (this.blinkStart < 0 && t - this.lastBlink > 1.8 && this.rng() < 0.3) this.blinkAt = t + 0.08;   // a blink on a stressed word
+        }
         else if (e.kind === "brows") { this.pulse = 1; this.pulseAmp = e.strength; this.pulseSide = 0; this.lastPulse = t; }
         this.nextGlance = Math.max(this.nextGlance, t + 2.5);
       }
@@ -296,7 +305,8 @@ export class Animator {
 
     // ---- blinks (eyes bypass smoothing) ----
     const slow = inp.state === "thinking" ? 1.4 : inp.state === "listening" ? 1.15 : 1;
-    if (this.blinkStart < 0 && t >= this.blinkAt) { this.blinkStart = t; this.blinkDur = 0.17 + this.rng() * 0.06; this.lastBlink = t; }
+    const holdBlink = !!cue && cue.question && talking && cueT > 0.55;   // no blink while the question is still rising
+    if (this.blinkStart < 0 && t >= this.blinkAt && !holdBlink) { this.blinkStart = t; this.blinkDur = 0.17 + this.rng() * 0.06; this.lastBlink = t; }
     let b = 0;
     if (this.blinkStart >= 0) {
       const p = (t - this.blinkStart) / this.blinkDur;
@@ -346,7 +356,10 @@ export class Animator {
     const gp = GAZE_POSE[inp.gaze];
     const flip = inp.mirrorGaze ? -1 : 1;
     const ty = gp.yaw * flip * 0.85;
-    const tp = gp.pitch + (inp.state === "thinking" ? -0.35 : 0) + (inp.state === "listening" ? 0.05 : 0) - 0.12 * this.nod
+    // the head follows the sentence's melody: it lifts a little at the end of a question and settles at the end of a statement
+    const cueEnd = cue && talking ? (cue.question ? 0.07 * smooth(0.55, 1, cueT) : -0.045 * this.cueDip * smooth(0.72, 1, cueT)) : 0;
+    this.pitchCue = approach(this.pitchCue, cueEnd, dt, 0.12, 0.35);
+    const tp = gp.pitch + this.pitchCue + (inp.state === "thinking" ? -0.35 : 0) + (inp.state === "listening" ? 0.05 : 0) - 0.12 * this.nod
       + (holdGaze ? 0 : 0.16 * smooth(0, 0.5, this.lookUp));
     const tyCue = (holdGaze ? 0 : 1) * 0.14 * this.asideSide * smooth(0, 0.5, this.lookAside);
     const k = 14, c = 2 * Math.sqrt(k) * 0.85;
@@ -370,7 +383,8 @@ export class Animator {
       this.glanceUntil = t + (talking ? 0.5 + 0.6 * this.rng() : 0.8 + 1.4 * this.rng());
       this.nextGlance = this.glanceUntil + (talking ? 2.5 + 4 * this.rng() : 2 + 4 * this.rng());
     }
-    if (holdGaze) { this.microX = 0; this.microY = 0; this.nextMicro = t + 0.3; }
+    // while he speaks the eyes stay on the student: only a very slow, tiny drift (a fixed stare looks dead), never a look away
+    if (holdGaze) { this.microX = 0.035 * noise(t * 0.23, 31); this.microY = 0.025 * noise(t * 0.19, 32) - 0.02; this.nextMicro = t + 0.3; }
     else if (t >= this.nextMicro) {
       this.microX = (this.rng() - 0.5) * 0.12; this.microY = (this.rng() - 0.5) * 0.08;
       this.nextMicro = t + 0.4 + this.rng() * 1.2;
