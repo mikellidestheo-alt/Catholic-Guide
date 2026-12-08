@@ -21,7 +21,7 @@ const RULES: Canned[] = [
 
 const GENERIC: Record<string, Array<[string, string]>> = {
   explain: [
-    ["[[mood:warm gaze:student]]", "Good question. In practice mode I can only give a few set answers. Connect me to Claude and I'll explain the Catholic view on any topic in the syllabus."],
+    ["[[mood:warm gaze:student]]", "Good question. In practice mode I can only give a few set answers. Connect me to Claude and I'll explain the Catholic view on any topic you like."],
     ["[[mood:thoughtful gaze:down]]", "Let's think about that together. What does the Catholic Church teach here, and why might someone disagree? Those are the two things an examiner looks for."],
   ],
   quiz: [
@@ -52,7 +52,6 @@ export function mockReply(call: ChatCall): string {
     if (msgs[i].role === "user") { lastUser = msgs[i].content; break; }
   }
   if (!lastUser.replace(/[^a-z]/gi, "").length || lastUser === "(no words were heard)") return "[[mood:neutral gaze:student]] Sorry, I didn't catch that. Could you type or say it again?";
-  if (/pressed Exam practice/.test(lastUser)) return "[[mood:earnest gaze:student]] Let's begin with a Paper 1, part (c) question: a six-marker. Explain why Catholics are against euthanasia. Remember to write your answer in your notes or a document first, aiming for about six minutes, then paste it into this chat for me to have a look.";
   const mode = modeOf(directive);
   for (const r of RULES) {
     if (!r.re.test(lastUser)) continue;

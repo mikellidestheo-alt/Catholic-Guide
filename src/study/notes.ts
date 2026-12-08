@@ -18,6 +18,7 @@ Rules:
 ## Different views
 ## Exam tips
 ## To revise next
+- "Topic": one line. Add the Edexcel 4RS1 paper and topic number (for example "Paper 1, 2.3 Matters of Life and Death") only when the conversation made the topic clear; this is where course links belong.
 - "Key terms": one line each, "term: meaning". "Different views": religious and non-religious or other-Christian views that came up. "Exam tips": only tips the guide gave, or marks and feedback the student received. "To revise next": things the student found hard, got wrong, or asked about but did not finish.
 - Do not use tables, emoji or markdown other than "##" headings, "-" bullets and **bold** for the key word in a bullet. Keep it under 450 words.`;
 
