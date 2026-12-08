@@ -15,6 +15,11 @@ export interface Frame {
   headRoll: number;
   headX: number;
   headY: number;
+  /** small movements of the upper face, 0..1 each: brows up, inner brows pinched, cheeks raised, lower lids squinting */
+  browUp: number;
+  browPinch: number;
+  cheekUp: number;
+  squint: number;
   flicker: number; // ~1 +- 0.03
   lampX: number; // -1..1 lamp swing (changes light direction a touch)
   /** blink progress 0..1: the closed-eye image is wiped down over the eye (a lid), not faded in */
@@ -194,9 +199,11 @@ uniform float u_shadeAmt;     // how much the synthetic-depth lighting changes t
 uniform vec3 u_tint;
 uniform vec3 u_head;          // head tilt (radians), shift x, y (bust px): the head moves, the shoulders stay
 uniform vec2 u_neck;          // where the head pivots (bust px), about the chin
+uniform vec4 u_micro;         // brows up, brows pinched, cheeks raised, squint (0..1)
 uniform float u_edgeY;        // rows below this run off the photograph's sides: feather those sides
 
 vec2 decode(vec2 v) { return (v - 0.5) * 2.0 * u_flowLimit; }
+float blob(vec2 p, vec2 c, float sx, float sy) { vec2 d = (p - c) / vec2(sx, sy); return exp(-dot(d, d)); }
 
 void main() {
   vec2 uv = v_uv;
@@ -208,6 +215,20 @@ void main() {
     vec2 q = p - u_neck - u_head.yz * h;
     q = vec2(cos(a) * q.x - sin(a) * q.y, sin(a) * q.x + cos(a) * q.y);
     uv = (q + u_neck) / 1024.0;
+  }
+  // ---- small movements of the upper face (positions measured on the base photograph's landmarks) ----
+  {
+    vec2 p = uv * 1024.0;
+    float keep = 1.0 - smoothstep(345.0, 368.0, p.y);                       // the eyes themselves stay put
+    vec2 D = vec2(0.0);
+    D.y -= u_micro.x * keep * (5.0 * (blob(p, vec2(400.0, 335.0), 50.0, 20.0) + blob(p, vec2(633.0, 333.0), 50.0, 20.0))
+                             + 2.0 * blob(p, vec2(516.0, 285.0), 130.0, 50.0));
+    float iL = blob(p, vec2(462.0, 337.0), 28.0, 18.0), iR = blob(p, vec2(571.0, 336.0), 28.0, 18.0);
+    D.y -= u_micro.y * 3.0 * (iL + iR);
+    D.x += u_micro.y * 2.2 * (iL - iR);
+    D.y -= u_micro.z * 3.5 * (blob(p, vec2(415.0, 468.0), 48.0, 42.0) + blob(p, vec2(620.0, 466.0), 48.0, 42.0));
+    D.y -= u_micro.w * 1.8 * (blob(p, vec2(430.0, 392.0), 40.0, 12.0) + blob(p, vec2(600.0, 390.0), 40.0, 12.0));
+    uv -= D / 1024.0;
   }
   // ---- 2.5D head turn: shift by depth ----
   float d = texture(u_depth, uv).r;
@@ -601,6 +622,7 @@ export class StageRenderer {
     gl.uniform1i(this.uni(this.progBust, "u_gazeMask"), this.gazeMask);
     gl.uniform1f(this.uni(this.progBust, "u_eyeDark"), f.eyeDark);
     gl.uniform3f(this.uni(this.progBust, "u_head"), f.headRoll, f.headX, f.headY);
+    gl.uniform4f(this.uni(this.progBust, "u_micro"), f.browUp, f.browPinch, f.cheekUp, f.squint);
     const neck = man.bust.neck ?? [size[0] / 2, size[1] * 0.625];
     gl.uniform2f(this.uni(this.progBust, "u_neck"), neck[0], neck[1]);
     gl.uniform1f(this.uni(this.progBust, "u_edgeY"), man.bust.edgeY ?? size[1] + 200);
