@@ -20,6 +20,9 @@ export interface Frame {
   browPinch: number;
   cheekUp: number;
   squint: number;
+  /** cheeks pulled in by a pucker, and dropping with the jaw as the mouth opens, 0..1 */
+  cheekIn: number;
+  jawOpen: number;
   flicker: number; // ~1 +- 0.03
   lampX: number; // -1..1 lamp swing (changes light direction a touch)
   /** blink progress 0..1: the closed-eye image is wiped down over the eye (a lid), not faded in */
@@ -199,6 +202,7 @@ uniform float u_shadeAmt;     // how much the synthetic-depth lighting changes t
 uniform vec3 u_tint;
 uniform vec3 u_head;          // head tilt (radians), shift x, y (bust px): the head moves, the shoulders stay
 uniform vec2 u_neck;          // where the head pivots (bust px), about the chin
+uniform vec2 u_micro2;        // cheeks pulled in (pucker), cheeks following the jaw as it opens
 uniform vec4 u_micro;         // brows up, brows pinched, cheeks raised, squint (0..1)
 uniform float u_edgeY;        // rows below this run off the photograph's sides: feather those sides
 
@@ -226,7 +230,11 @@ void main() {
     float iL = blob(p, vec2(462.0, 337.0), 28.0, 18.0), iR = blob(p, vec2(571.0, 336.0), 28.0, 18.0);
     D.y -= u_micro.y * 3.0 * (iL + iR);
     D.x += u_micro.y * 2.2 * (iL - iR);
-    D.y -= u_micro.z * 3.5 * (blob(p, vec2(415.0, 468.0), 48.0, 42.0) + blob(p, vec2(620.0, 466.0), 48.0, 42.0));
+    float cL = blob(p, vec2(415.0, 485.0), 58.0, 62.0), cR = blob(p, vec2(620.0, 483.0), 58.0, 62.0);
+    D.y -= u_micro.z * 6.0 * (cL + cR);
+    D.x += u_micro.z * 2.0 * (cR - cL);                                    // up and a little outward
+    D.x += u_micro2.x * 4.0 * (cL - cR);                                   // a pucker draws them in
+    D.y += u_micro2.y * 3.2 * (blob(p, vec2(418.0, 540.0), 52.0, 48.0) + blob(p, vec2(612.0, 538.0), 52.0, 48.0));   // they follow the jaw
     D.y -= u_micro.w * 1.8 * (blob(p, vec2(430.0, 392.0), 40.0, 12.0) + blob(p, vec2(600.0, 390.0), 40.0, 12.0));
     uv -= D / 1024.0;
   }
@@ -623,6 +631,7 @@ export class StageRenderer {
     gl.uniform1f(this.uni(this.progBust, "u_eyeDark"), f.eyeDark);
     gl.uniform3f(this.uni(this.progBust, "u_head"), f.headRoll, f.headX, f.headY);
     gl.uniform4f(this.uni(this.progBust, "u_micro"), f.browUp, f.browPinch, f.cheekUp, f.squint);
+    gl.uniform2f(this.uni(this.progBust, "u_micro2"), f.cheekIn, f.jawOpen);
     const neck = man.bust.neck ?? [size[0] / 2, size[1] * 0.625];
     gl.uniform2f(this.uni(this.progBust, "u_neck"), neck[0], neck[1]);
     gl.uniform1f(this.uni(this.progBust, "u_edgeY"), man.bust.edgeY ?? size[1] + 200);
