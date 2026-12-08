@@ -107,6 +107,7 @@ export class Animator {
   private talkGate = 0; private pulseSide = 0;
   /** speech cues: which events of the current cue have fired, and the looks they started */
   private cueRef: Cue | null = null; private cueFired = 0; private lastCueT = 0;
+  private lastTalkT = -10;
   private lookUp = 0; private lookAside = 0; private asideSide = 1;
   private cueSmile = 0; private cueGrave = 0; private cueQ = 0;
   /** a contented settle after he finishes speaking */
@@ -339,12 +340,15 @@ export class Animator {
     for (const [name, i] of this.idx) out[i] = name.startsWith("mouth_") ? w[i] * norm : w[i];
 
     // ---- pose: gaze turns with a soft spring, sway, breath ----
+    // gaze holds steady while he speaks (and through the short gaps between sentences)
+    if (talking) this.lastTalkT = t;
+    const holdGaze = talking || t - this.lastTalkT < 1.2;
     const gp = GAZE_POSE[inp.gaze];
     const flip = inp.mirrorGaze ? -1 : 1;
     const ty = gp.yaw * flip * 0.85;
     const tp = gp.pitch + (inp.state === "thinking" ? -0.35 : 0) + (inp.state === "listening" ? 0.05 : 0) - 0.12 * this.nod
-      + (talking ? 0 : 0.16 * smooth(0, 0.5, this.lookUp));
-    const tyCue = (talking ? 0 : 1) * 0.14 * this.asideSide * smooth(0, 0.5, this.lookAside);
+      + (holdGaze ? 0 : 0.16 * smooth(0, 0.5, this.lookUp));
+    const tyCue = (holdGaze ? 0 : 1) * 0.14 * this.asideSide * smooth(0, 0.5, this.lookAside);
     const k = 14, c = 2 * Math.sqrt(k) * 0.85;
     this.yawV += (k * (ty + tyCue - this.yaw) - c * this.yawV) * dt; this.yaw += this.yawV * dt;
     this.pitchV += (k * (tp - this.pitch) - c * this.pitchV) * dt; this.pitch += this.pitchV * dt;
@@ -357,7 +361,7 @@ export class Animator {
     }
     this.lastGazeTarget = ty;
     // while he is speaking his gaze stays on the student: glances and looks away happen only while he waits
-    if (!talking && t >= this.nextGlance && this.blinkStart < 0) {
+    if (!holdGaze && t >= this.nextGlance && this.blinkStart < 0) {
       // a short look away: to the side while listening or idle, up while thinking, a small one while speaking
       const s2 = this.rng() < 0.5 ? -1 : 1;
       if (inp.state === "thinking") { this.glanceX = s2 * (0.25 + 0.3 * this.rng()); this.glanceY = 0.35 + 0.2 * this.rng(); }
@@ -366,12 +370,12 @@ export class Animator {
       this.glanceUntil = t + (talking ? 0.5 + 0.6 * this.rng() : 0.8 + 1.4 * this.rng());
       this.nextGlance = this.glanceUntil + (talking ? 2.5 + 4 * this.rng() : 2 + 4 * this.rng());
     }
-    if (talking) { this.microX = 0; this.microY = 0; this.nextMicro = t + 0.3; }
+    if (holdGaze) { this.microX = 0; this.microY = 0; this.nextMicro = t + 0.3; }
     else if (t >= this.nextMicro) {
       this.microX = (this.rng() - 0.5) * 0.12; this.microY = (this.rng() - 0.5) * 0.08;
       this.nextMicro = t + 0.4 + this.rng() * 1.2;
     }
-    const glancing = !talking && t < this.glanceUntil;
+    const glancing = !holdGaze && t < this.glanceUntil;
     // lead: what the head has not turned yet, the eyes cover; then a share of the final direction
     const leadX = clamp((ty - this.yaw) * 1.5, -1, 1) + 0.25 * ty;
     const leadY = clamp((tp - this.pitch) * 1.2, -1, 1) + 0.2 * gp.pitch;
