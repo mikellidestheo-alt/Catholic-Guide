@@ -324,7 +324,7 @@ LIPS = {"mouth_ah": (518, 597, 64, 64), "mouth_mid": (512, 555, 70, 30), "mouth_
         "mouth_stern": (517, 550, 74, 33), "mouth_wry": (514, 550, 90, 28)}
 
 
-def tone_match(base_c, lay_c, m_c, G, lips, x0, y0, sigma=7.0):
+def tone_match(base_c, lay_c, m_c, G, lips, x0, y0, sigma=3.5):
     """Give the layer's skin the base's local tone (per channel, low frequency); the lips and opening keep
     the layer's own pixels.  base_c, lay_c, m_c: crop arrays; G: layer->base flow in crop px, as the shader
     uses it at full weight, so the comparison is made shape for shape."""
