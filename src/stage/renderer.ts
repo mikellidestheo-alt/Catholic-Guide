@@ -513,13 +513,19 @@ export class StageRenderer {
       if (size[0] * sFull >= over * W * ZOOM) {
         // tall screen: the whole figure, standing on the bottom edge; on a tall, narrow phone not so large
         // that the face fills the width (the room shows above him instead)
-        s = Math.max(Math.min(sFull, (1.08 * W) / size[0]), (over * W * ZOOM) / size[0]);
+        // Tall, narrow screen (a phone held upright): big enough that the room above his head is at most a
+        // third of the screen.
+        const sMin = W < 0.8 * H ? (0.667 * H) / (size[1] - bb[1]) : 0;
+        s = Math.max(Math.min(sFull, (1.08 * W) / size[0]), (over * W * ZOOM) / size[0], sMin);
         top = H - size[1] * s + 0.012 * H;
       } else {
         // wide, short screen (a phone's face strip): head and shoulders down to just above the rows where the
         // photograph's side edges begin, so only the natural outline shows, never a cut edge.
-        s = Math.max(sFull, (0.8 * 0.94 * H) / (edgeY - bb[1]));
-        top = 0.1 * H - bb[1] * s;
+        // On a phone's face strip he fills the width (so at most a few percent of the room shows at the sides)
+        // with the chin still in view; on other wide screens he is a little further back.
+        const strip = W < 1.9 * H ? Math.min((0.93 * W) / size[0], (0.88 * H) / (640 - bb[1])) : 0;
+        s = Math.max(sFull, (0.8 * 0.94 * H) / (edgeY - bb[1]), strip);
+        top = (strip ? 0.05 : 0.1) * H - bb[1] * s;
       }
       const headTop = top + bb[1] * s;
       if (headTop < 0.035 * H) top += 0.035 * H - headTop;
