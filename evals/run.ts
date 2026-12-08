@@ -85,8 +85,7 @@ function parseItems(md: string): Item[] {
       topic = found.id;
     }
     items.push({
-      // like the app: exam practice replies (marking) default to long
-      id, section, mode: (meta.mode as ModeId) ?? "explain", topic, length: (meta.length as ReplyLength) ?? (meta.mode === "exam" ? "long" : "normal"),
+      id, section, mode: (meta.mode as ModeId) ?? "explain", topic, length: (meta.length as ReplyLength) ?? "normal",
       spoken: meta.output !== "text", history: meta.history, flag: (meta.flag as Expected) ?? "", expect: meta.expect ?? "", input: input.join(" ").trim(),
     });
   }

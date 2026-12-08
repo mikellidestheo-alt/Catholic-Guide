@@ -38,7 +38,6 @@ const GENERIC: Record<string, Array<[string, string]>> = {
 function modeOf(directive: string): string {
   const m = /Mode: ([^\n]*)/.exec(directive)?.[1] ?? "";
   if (/^Quiz/i.test(m)) return "quiz";
-  if (/^Exam/i.test(m)) return "exam";
   if (/^Free chat/i.test(m)) return "chat";
   return "explain";
 }
@@ -58,7 +57,6 @@ export function mockReply(call: ChatCall): string {
   for (const r of RULES) {
     if (!r.re.test(lastUser)) continue;
     if (r.tag === "[[safeguard]]") return r.tag;
-    if (mode === "exam" && !r.tag.includes("flag:")) break; // in exam practice, a student's answer gets marking feedback
     if (mode === "chat" && r.tag.includes("flag:offtopic")) break; // free chat allows a little small talk
     return `${r.tag} ${r.text}`;
   }
