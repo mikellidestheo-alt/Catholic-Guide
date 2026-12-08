@@ -1,3 +1,4 @@
+import { Ambience } from "./ambience.ts";
 import "../ui/base.css";
 import "./study.css";
 import { ensureIsolation } from "../ui/coi.ts";
@@ -72,8 +73,10 @@ document.addEventListener("pointerup", (e) => {
   const b = (e.target as Element | null)?.closest?.("button");
   if (b) setTimeout(() => (b as HTMLButtonElement).blur(), 0);
 });
+const ambience = new Ambience();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) void ambience.nudge(); });
 // Browsers only allow sound after the student has touched the page.
-const unlock = () => { void stage?.unlockAudio().catch(() => {}); };
+const unlock = () => { void stage?.unlockAudio().catch(() => {}); if (settings.ambience) void ambience.setOn(true); };
 // Not "once": iPadOS suspends audio when the app is backgrounded, so every tap re-checks it (cheap when running).
 // A drop-down is left alone: work done while its menu opens (starting audio, restyling the page) makes desktop
 // browsers close the menu straight away, so it only stayed open while the button was held.
@@ -120,6 +123,8 @@ async function loadVoice() {
   box.hidden = false;
   try {
     await tts.init((p) => { txt.textContent = p.status; bar.style.width = `${Math.round(p.pct ?? 0)}%`; });
+    txt.textContent = "Warming up the voice…";
+    await tts.warm();
     // Speed check (older iPads): how long does one sentence take to make, compared with how long it lasts?
     txt.textContent = "Checking the voice speed…";
     const t = await tts.prepare("Let us think about that together, carefully and calmly.");
@@ -327,6 +332,7 @@ function openSettings() {
   if (!voiceSel.value) voiceSel.value = "phonon:Master Aldric";
   $<HTMLSelectElement>("lengthSel").value = tutor.length;
   $<HTMLInputElement>("subsChk").checked = settings.subtitles;
+  $<HTMLInputElement>("ambChk").checked = !!settings.ambience;
   $("settingsInfo").textContent = !llm.canUseClaude
     ? "Practice mode: this copy of the page is not connected to Claude yet, so the answers are canned examples."
     : llm.practice
@@ -344,9 +350,11 @@ dlg.addEventListener("close", () => {
   if (v === "none") next.voice.provider = "none";
   else { next.voice.provider = "phonon"; next.voice.phonon.voice = v.split(":")[1]; }
   next.subtitles = $<HTMLInputElement>("subsChk").checked;
+  next.ambience = $<HTMLInputElement>("ambChk").checked;
   tutor.length = $<HTMLSelectElement>("lengthSel").value as ReplyLength; savePrefs();
   settings = next; saveSettings(settings); tts.update(settings);
   stage?.apply({ t: "subtitles", on: settings.subtitles });
+  void ambience.setOn(!!settings.ambience); // Save is a tap, so the browser allows the sound
   voiceOn = settings.voice.provider !== "none";
   localStorage.setItem(VOICE_KEY, voiceOn ? "1" : "0");
   void loadVoice();
@@ -389,6 +397,7 @@ function render() {
   vb.setAttribute("aria-pressed", String(voiceOn));
   vb.textContent = voiceLoading ? "Voice loading…" : voiceOn ? "Voice on" : "Voice off";
   if (listening && tutor.busy) { listening = false; stt.abort(); } // never listen while he is answering
+  ambience.setSpeaking(tutor.state === "speaking");
   const stopper = listening || tutor.busy;
   micBtn.setAttribute("aria-pressed", String(listening));
   micBtn.classList.toggle("live", listening);

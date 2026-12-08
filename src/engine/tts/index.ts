@@ -121,6 +121,17 @@ export class TtsEngine {
     return finish(r.pcm, r.sampleRate, r.charTimes, false);
   }
 
+  /**
+   * Makes the voice engine do one real, uncached synthesis so the first reply does not pay for it: the first
+   * synthesis after loading compiles the GPU programs and prepares the chosen voice, which is what made the
+   * first sentence slow to start. (The speed check alone is often answered from the cache and warms nothing.)
+   */
+  async warm(): Promise<void> {
+    const a = this.active;
+    if (a.kind !== "pcm" || !a.ready) return;
+    try { await a.synth(this.respell("Well now, let us begin.")); } catch { /* the first real sentence will report it */ }
+  }
+
   /** The "deeper, older voice" setting, applied after synthesis (and after the cache). */
   fx(pcm: Float32Array, sampleRate: number): Float32Array {
     const v = this.settings.voice;

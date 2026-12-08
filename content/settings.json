@@ -78,6 +78,8 @@
   "performance": "fast",
   "_performance": "'fast' for a recent device. 'budget' for a phone or older laptop: shorter answers and a lighter voice setting. The page switches to 'budget' by itself when the voice is too slow.",
   "subtitles": false,
+  "ambience": false,
+  "_ambience": "Quiet background room tone (public/audio/ambience.mp3). false = off until a student turns it on in Settings.",
   "stage": {
     "quality": "auto",
     "dust": false,

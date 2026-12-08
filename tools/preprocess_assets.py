@@ -250,6 +250,15 @@ def region_prior(shape, region):
     return prior_mask(shape, pr)
 
 
+def crop_taper(shape, width=44.0):
+    """1 well inside the crop box, fading to 0 at its border (a layer's soft mask must not end in a hard line there)."""
+    C = CROP
+    yy, xx = np.mgrid[0:shape[0], 0:shape[1]].astype(np.float32)
+    d = np.minimum.reduce([xx - C["x"], C["x"] + C["w"] - 1 - xx, yy - C["y"], C["y"] + C["h"] - 1 - yy])
+    t = np.clip(d / width, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
 def layer_mask(diff, region, dil, sigma):
     shape = diff.shape
     prior = region_prior(shape, region)
@@ -306,13 +315,27 @@ def iris_flow(shape, d, x0, y0):
 # classroom (DECISIONS.md D50).  Only pixels that are dark in the layer *and* much darker than the
 # base at the same place (the gap between the lips) are touched; teeth and lips are unchanged.
 # The friar is a photograph with a real dark gap, so this is only a light touch.
-DEEPEN = {"mouth_mid": 0.8, "mouth_ah": 0.85, "mouth_eh": 0.8, "mouth_rest": 0.75, "mouth_osoft": 0.8}
+DEEPEN = {"mouth_mid": 0.42, "mouth_ah": 0.4, "mouth_eh": 0.45, "mouth_rest": 0.5, "mouth_osoft": 0.45, "mouth_oo": 0.5}
 
 
-def deepen_opening(base, layer, mask, factor):
+# Where the opening can be, per layer (bust px: centre x, centre y, half-width, half-height): the gap darkens only
+# inside this soft ellipse, never the shadow under the chin or the jaw line.
+GAP_WINDOW = {"mouth_ah": (514, 618, 82, 78), "mouth_mid": (514, 588, 72, 52), "mouth_eh": (514, 596, 76, 58),
+              "mouth_rest": (514, 574, 62, 40), "mouth_osoft": (514, 598, 66, 62), "mouth_oo": (514, 592, 62, 56)}
+
+
+def deepen_opening(base, layer, mask, factor, window=None):
     lb, ll = to_gray(base), to_gray(layer)
-    gap = np.clip((lb - ll - 0.06) / 0.12, 0, 1) * np.clip((0.48 - ll) / 0.16, 0, 1) * (mask > 0.3)
-    gap = cv2.GaussianBlur(gap.astype(np.float32), (0, 0), 1.0)
+    # the gap: darker than the closed mouth at the same place and dark or mid-dark itself (tongue, inner
+    # cheek, shadow), so the whole opening goes deeper, not just its blackest pixels; teeth stay bright
+    gap = np.clip((lb - ll - 0.05) / 0.08, 0, 1) * np.clip((0.46 - ll) / 0.12, 0, 1) * (mask > 0.3)
+    if window:
+        cx, cy, rx, ry = window
+        yy, xx = np.mgrid[0:gap.shape[0], 0:gap.shape[1]].astype(np.float32)
+        r = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
+        t = np.clip((1.0 - r) / 0.35, 0, 1)
+        gap = gap * (t * t * (3 - 2 * t))
+    gap = cv2.GaussianBlur(gap.astype(np.float32), (0, 0), 1.6)
     return layer * (1 - (1 - factor) * gap[..., None])
 
 
@@ -406,10 +429,11 @@ def main():
         lab = cv2.cvtColor(aligned, cv2.COLOR_RGB2Lab)
         d = cv2.GaussianBlur(np.sqrt(((lab - lab0) ** 2).sum(-1)).astype(np.float32), (0, 0), 2)
         m = layer_mask(d, region, dil, sig)
+        m = m * crop_taper(m.shape)          # no visible edge where a layer meets the border of the crop
         lay = colour_match(base, aligned, m)
         lay_for_flow = lay
         if name in DEEPEN:
-            lay = deepen_opening(base, lay, m, DEEPEN[name])
+            lay = deepen_opening(base, lay, m, DEEPEN[name], GAP_WINDOW.get(name))
         save_webp(OUT / "layers" / f"{name}.webp", np.dstack([lay[sl], m[sl]]), quality=92)
         entry = {"name": name, "region": "upper" if region.startswith("brow") else region, "file": f"layers/{name}.webp"}
         if has_flow:
