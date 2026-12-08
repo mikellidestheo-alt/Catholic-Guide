@@ -65,6 +65,7 @@
 
         <div class="row tools">
           <button id="voiceBtn" type="button" class="btn small toggle" aria-pressed="true">Voice on</button>
+          <button id="notesBtn" type="button" class="btn small ghost" title="Make printable revision notes from this conversation">My notes</button>
           <button id="helpBtn" type="button" class="btn small ghost">How to use</button>
         </div>
         </div>
@@ -117,6 +118,19 @@
     </div>
   </form>
 </dialog>
+
+<dialog id="notesDlg" class="dialog notes-dlg" aria-labelledby="notesTitle">
+  <h2 id="notesTitle">My revision notes</h2>
+  <p id="notesStatus" class="muted small" aria-live="polite"></p>
+  <div id="notesBody" class="notes-body" contenteditable="false" tabindex="0" aria-label="Your revision notes (you can edit them before printing)"></div>
+  <p class="muted small">Made from this conversation only, and kept on this device. Check them against your own notes and textbook. You can tap the text to edit it before printing.</p>
+  <div class="row end">
+    <button id="notesClose" class="btn ghost" type="button">Close</button>
+    <button id="notesCopy" class="btn" type="button">Copy</button>
+    <button id="notesPrint" class="btn primary" type="button">Print / Save as PDF</button>
+  </div>
+</dialog>
+<div id="printSheet" aria-hidden="true"></div>
 
 <dialog id="safeguard" class="dialog safeguard" aria-labelledby="sgTitle">
   <h2 id="sgTitle">You're not on your own</h2>
