@@ -14,7 +14,7 @@ export class SentenceSplitter {
   private buf = "";
   private emitted = 0;
   private opts: SplitterOptions;
-  constructor(opts: SplitterOptions = { firstChunkMax: 110, minLen: 12 }) {
+  constructor(opts: SplitterOptions = { firstChunkMax: 64, minLen: 12 }) {
     this.opts = opts;
   }
 
@@ -73,10 +73,11 @@ export class SentenceSplitter {
       }
     }
     if (this.emitted === 0 && this.opts.firstChunkMax > 0 && b.length > this.opts.firstChunkMax) {
-      // clause cut: last comma/semicolon/colon/dash before the limit, after a minimum length
+      // clause cut: the FIRST comma/semicolon/colon/dash after a minimum length, so the first chunk is short
+      // and the voice can start on it while the rest is still being written and made
       const window = b.slice(0, Math.min(b.length, this.opts.firstChunkMax + 60));
       let cut = -1;
-      for (let i = window.length - 1; i >= 40; i--) {
+      for (let i = 30; i < window.length; i++) {
         if (",;:—–".includes(window[i]) && /\s/.test(window[i + 1] ?? " ")) {
           cut = i + 1;
           break;

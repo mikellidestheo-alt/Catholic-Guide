@@ -120,6 +120,8 @@ async function loadVoice() {
   box.hidden = false;
   try {
     await tts.init((p) => { txt.textContent = p.status; bar.style.width = `${Math.round(p.pct ?? 0)}%`; });
+    txt.textContent = "Warming up the voice…";
+    await tts.warm();
     // Speed check (older iPads): how long does one sentence take to make, compared with how long it lasts?
     txt.textContent = "Checking the voice speed…";
     const t = await tts.prepare("Let us think about that together, carefully and calmly.");
