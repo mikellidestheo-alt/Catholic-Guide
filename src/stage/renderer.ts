@@ -235,7 +235,11 @@ void main() {
     D.x += u_micro.z * 2.0 * (cR - cL);                                    // up and a little outward
     D.x += u_micro2.x * 4.0 * (cL - cR);                                   // a pucker draws them in
     D.y += u_micro2.y * 3.2 * (blob(p, vec2(418.0, 540.0), 52.0, 48.0) + blob(p, vec2(612.0, 538.0), 52.0, 48.0));   // they follow the jaw
-    D.y -= u_micro.w * 1.8 * (blob(p, vec2(430.0, 392.0), 40.0, 12.0) + blob(p, vec2(600.0, 390.0), 40.0, 12.0));
+    // lower lids rise (a squint) and the apples of the cheeks lift and bunch up under the eyes, a little outward
+    float aL = blob(p, vec2(425.0, 430.0), 46.0, 30.0), aR = blob(p, vec2(610.0, 428.0), 46.0, 30.0);
+    D.y -= u_micro.w * 3.2 * (blob(p, vec2(430.0, 392.0), 40.0, 12.0) + blob(p, vec2(600.0, 390.0), 40.0, 12.0));
+    D.y -= u_micro.w * 5.0 * (aL + aR);
+    D.x += u_micro.w * 1.6 * (aR - aL);
     uv -= D / 1024.0;
   }
   // ---- 2.5D head turn: shift by depth ----

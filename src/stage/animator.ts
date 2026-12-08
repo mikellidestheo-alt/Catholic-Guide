@@ -441,7 +441,10 @@ export class Animator {
       f.cheekIn = clamp(2 * W("mouth_oo") + 0.7 * W("mouth_osoft")) * calmM;
       f.jawOpen = opening * calmM;
       f.browUp = up * calmM; f.browPinch = pinch * calmM; f.cheekUp = clamp(smile + 0.2 * opening) * calmM;
-      f.squint = clamp(0.6 * smile + 0.25 * pinch + (inp.state === "thinking" ? 0.15 : 0)) * calmM;
+      // the upper cheeks answer warmth, smiles and a raised brow, and breathe a little with the voice
+      const warm = clamp(smile + 0.9 * this.cueSmile + (mood === "warm" ? 0.35 : 0) + 0.25 * up);
+      const lively = talkingNow ? 0.12 * (0.5 + 0.5 * noise(t * 0.47, 52)) : 0.05;
+      f.squint = clamp(0.75 * warm + 0.25 * pinch + 0.35 * opening * warm + lively + (inp.state === "thinking" ? 0.15 : 0)) * calmM;
     }
     f.breath = 1 + 0.0028 * Math.sin((2 * Math.PI * t) / breathRate) + 0.0007 * Math.sin((2 * Math.PI * t) / 11.3);
     const fl = inp.lampFlicker;
