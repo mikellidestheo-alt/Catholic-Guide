@@ -106,7 +106,7 @@ export class Tutor {
       await this.generate("(The student pressed Quiz me. Ask the first question.)", "short", 1);
     } else {
       this.d.session.add({ kind: "note", text: "Exam practice started." });
-      await this.generate("(The student pressed Exam practice. Set one exam-style question, in the correct format with its marks, on the chosen topic, or on any topic if none is chosen. Tell them to write their answer and send it for marking.)", "short", 1);
+      await this.generate("(The student pressed Exam practice. Set one exam-style question, in the correct format with its marks, on the chosen topic, or on any topic if none is chosen. Introduce it naturally, like a teacher (for example: Let's begin with a Paper 1, part (c) question, a six-marker.), give the question, then a natural instruction such as: Remember to write your answer in your notes or a document first, then paste it into this chat for me to have a look.)", "short", 1);
     }
   }
 

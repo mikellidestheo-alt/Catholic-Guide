@@ -16,12 +16,12 @@ button, select, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: none; box-shadow: var(--focus); }
 .btn { min-height: 40px; padding: 8px 14px; border-radius: var(--radius); border: 1px solid var(--border-strong); background: var(--surface-2); transition: background .15s, border-color .15s; }
-.btn:hover:not(:disabled) { background: #31291f; border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .btn:hover:not(:disabled) { background: #31291f; border-color: var(--accent); } }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
-.btn.primary:hover:not(:disabled) { background: #d8b56a; }
+@media (hover: hover) and (pointer: fine) { .btn.primary:hover:not(:disabled) { background: #d8b56a; } }
 .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 700; }
-.btn.danger:hover:not(:disabled) { background: #ee6a60; }
+@media (hover: hover) and (pointer: fine) { .btn.danger:hover:not(:disabled) { background: #ee6a60; } }
 .btn.small { min-height: 32px; padding: 4px 10px; font-size: 13px; }
 input[type=text], input[type=password], input[type=number], select, textarea { background: #100d0b; border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 10px; width: 100%; }
 label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 4px; }

@@ -12,6 +12,8 @@ const approach = (cur: number, target: number, dt: number, attack: number, relea
   return cur + (target - cur) * (1 - Math.exp(-dt / Math.max(tau, 1e-3)));
 };
 /** Cheap smooth noise in about [-1, 1]. */
+/** "Reduce motion" in the device's accessibility settings: the head moves less. */
+const REDUCED_MOTION = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const noise = (t: number, seed: number) =>
   0.5 * Math.sin(t * 1.31 + seed) + 0.3 * Math.sin(t * 2.17 + seed * 2.3 + 1.7) + 0.2 * Math.sin(t * 0.73 + seed * 0.7 + 4.1);
 
@@ -82,6 +84,8 @@ export class Animator {
   private n: number;
   private t = 0;
   private yaw = 0; private pitch = 0; private yawV = 0; private pitchV = 0;
+  // the head on the neck (critically damped springs): tilt in radians, shift in bust px
+  private hR = 0; private hX = 0; private hY = 0; private hRV = 0; private hXV = 0; private hYV = 0;
   private blinkAt = 3; private blinkStart = -1; private blinkDur = 0.2; private doubleBlink = false;
   private prevEnergy = 0; private quiet = 0; private pulse = 0; private nod = 0;
   private activity = 0;
@@ -116,7 +120,7 @@ export class Animator {
     this.rest = new Float32Array(this.n);
     this.vel = new Float32Array(this.n);
     this.frame = {
-      time: 0, weights: new Float32Array(this.n), yaw: 0, pitch: 0, roll: 0, shiftX: 0, shiftY: 0, breath: 1,
+      time: 0, weights: new Float32Array(this.n), yaw: 0, pitch: 0, roll: 0, shiftX: 0, shiftY: 0, breath: 1, headRoll: 0, headX: 0, headY: 0,
       flicker: 1, lampX: 0, blink: 0, eyeDark: 0.5, dust: this.dustBuf, dustCount: 0,
     };
     for (let i = 0; i < 22; i++) this.dustP.push(this.newDust(true));
@@ -394,7 +398,30 @@ export class Animator {
     f.pitch = clamp(this.pitch + 0.05 * noise(t * 0.45, 2) + 0.04 * beat * noise(t * 1.3, 22) + 0.03 * clamp(stress * 2, -1, 1), -0.9, 0.9);
     f.roll = (noise(t * 0.35, 4) * 0.0055) + (inp.state === "listening" ? 0.006 : 0);   // radians (~0.3°)
     f.shiftX = noise(t * 0.28, 6) * 2.4 + this.yaw * 5;
-    f.shiftY = noise(t * 0.31, 8) * 1.6 + (inp.state === "listening" ? 3 : 0) + 2.2 * this.nod;
+    f.shiftY = noise(t * 0.31, 8) * 1.6 + (inp.state === "listening" ? 3 : 0) + 0.6 * this.nod;
+    // ---- the head on the neck: small tilts, sways and nods against still shoulders, so he is never stiff ----
+    {
+      const st = inp.state;
+      // tilt: a slow drift at rest, livelier while he talks; a curious tilt while listening, the other way
+      // while thinking, and a tilt toward the side he glances to or when he asks a question
+      const tR = 0.026 * noise(t * 0.21, 41) + 0.012 * noise(t * 0.57, 42)
+        + beat * 0.036 * noise(t * 0.66, 43)
+        + (st === "listening" ? 0.035 : 0) + (st === "thinking" ? -0.03 : 0)
+        + 0.03 * this.asideSide * smooth(0, 0.5, this.lookAside) + 0.03 * this.cueQ;
+      // sway: drifts a little, follows where he looks, and moves with the phrase while speaking
+      const tX = 4 * noise(t * 0.19, 44) + beat * 4 * noise(t * 0.5, 45) + 5 * this.yaw;
+      // nods: the head dips on stressed words and lifts when he looks up or thinks
+      const tY = 1.2 * noise(t * 0.25, 46) + 1.6 * Math.min(this.nod, 0.8) + beat * 0.8 * clamp(stress * 3, -1, 1)
+        - 1.5 * smooth(0, 0.5, this.lookUp) - (st === "thinking" ? 1 : 0);
+      const hk = 12, hc = 2 * Math.sqrt(hk);
+      this.hRV += (hk * (tR - this.hR) - hc * this.hRV) * dt; this.hR += this.hRV * dt;
+      this.hXV += (hk * (tX - this.hX) - hc * this.hXV) * dt; this.hX += this.hXV * dt;
+      this.hYV += (hk * (tY - this.hY) - hc * this.hYV) * dt; this.hY += this.hYV * dt;
+      const calm = REDUCED_MOTION ? 0.4 : 1;
+      f.headRoll = clamp(this.hR * calm, -0.07, 0.07);
+      f.headX = clamp(this.hX * calm, -7, 7);
+      f.headY = clamp(this.hY * calm, -3, 3.5);
+    }
     f.breath = 1 + 0.0028 * Math.sin((2 * Math.PI * t) / breathRate) + 0.0007 * Math.sin((2 * Math.PI * t) / 11.3);
     const fl = inp.lampFlicker;
     f.flicker = 1 + fl * (0.5 * Math.sin(t * 7.3 + 0.4) + 0.3 * Math.sin(t * 12.9 + 2.1) + 0.2 * Math.sin(t * 3.3 + 5.0)) * (0.7 + 0.3 * Math.sin(t * 0.9));

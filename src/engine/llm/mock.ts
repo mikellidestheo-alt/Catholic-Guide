@@ -53,7 +53,7 @@ export function mockReply(call: ChatCall): string {
     if (msgs[i].role === "user") { lastUser = msgs[i].content; break; }
   }
   if (!lastUser.replace(/[^a-z]/gi, "").length || lastUser === "(no words were heard)") return "[[mood:neutral gaze:student]] Sorry, I didn't catch that. Could you type or say it again?";
-  if (/pressed Exam practice/.test(lastUser)) return "[[mood:earnest gaze:student]] Here's an exam-style question. Paper 1, Section 2, part c: Explain why Catholics are against euthanasia. Six marks. Write your answer, then send it and I'll estimate the level and show you how to improve it.";
+  if (/pressed Exam practice/.test(lastUser)) return "[[mood:earnest gaze:student]] Let's begin with a Paper 1, part (c) question: a six-marker. Explain why Catholics are against euthanasia. Remember to write your answer in your notes or a document first, aiming for about six minutes, then paste it into this chat for me to have a look.";
   const mode = modeOf(directive);
   for (const r of RULES) {
     if (!r.re.test(lastUser)) continue;
