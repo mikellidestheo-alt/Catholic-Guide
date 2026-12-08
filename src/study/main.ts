@@ -331,8 +331,8 @@ $("notesPrint").addEventListener("click", () => {
 // ───────── settings ─────────
 const dlg = $<HTMLDialogElement>("settings");
 const voiceSel = $<HTMLSelectElement>("voiceSel");
-const PHONON_VOICES = ["Hugh", "Spencer", "Edwin", "Teddy", "Toby", "Alfie", "Master Aldric"];
-voiceSel.innerHTML = PHONON_VOICES.map((v) => `<option value="phonon:${v}">${v}</option>`).join("") + `<option value="none">No voice (text only)</option>`;
+const GUIDE_VOICE = "Master Aldric"; // the only voice
+voiceSel.innerHTML = `<option value="phonon:${GUIDE_VOICE}">${GUIDE_VOICE}</option><option value="none">No voice (text only)</option>`;
 // Voice picker: choosing a voice (or pressing "Hear it") plays a short sample in that voice.
 const PREVIEW_TEXT = "Choose me if you prefer this voice.";
 const voiceHint = $("voiceHint");
@@ -370,8 +370,7 @@ dlg.addEventListener("close", () => { previewTok++; stopPreview(); voiceHint.tex
 
 function openSettings() {
   $<HTMLInputElement>("code").value = getSessionCode();
-  voiceSel.value = settings.voice.provider === "none" ? "none" : `phonon:${settings.voice.phonon.voice}`;
-  if (!voiceSel.value) voiceSel.value = "phonon:Master Aldric";
+  voiceSel.value = settings.voice.provider === "none" ? "none" : `phonon:${GUIDE_VOICE}`;
   $<HTMLSelectElement>("lengthSel").value = tutor.length;
   $<HTMLInputElement>("subsChk").checked = settings.subtitles;
   $<HTMLInputElement>("ambChk").checked = !!settings.ambience;
@@ -390,7 +389,7 @@ dlg.addEventListener("close", () => {
   const v = voiceSel.value;
   const next: Settings = structuredClone(settings);
   if (v === "none") next.voice.provider = "none";
-  else { next.voice.provider = "phonon"; next.voice.phonon.voice = v.split(":")[1]; }
+  else { next.voice.provider = "phonon"; next.voice.phonon.voice = GUIDE_VOICE; }
   next.subtitles = $<HTMLInputElement>("subsChk").checked;
   next.ambience = $<HTMLInputElement>("ambChk").checked;
   next.ambienceV = 2;
