@@ -50,7 +50,7 @@ const MOOD_SPEAK: Record<Mood, Record<string, number>> = {
 const VISEME_LAYERS = ["mouth_eh", "mouth_ah", "mouth_fv", "mouth_ee", "mouth_oo", "mouth_mid", "mouth_osoft", "mouth_rest"];
 const GAZE_LAYERS = ["gaze_left", "gaze_right", "gaze_up", "gaze_down"];
 /** Most of each extreme mouth photograph that running speech may show (see the visemes below). */
-const SHAPE_CAP: Record<string, number> = { mouth_ah: 0.42, mouth_ee: 0.3, mouth_oo: 0.35, mouth_osoft: 0.75, mouth_eh: 0.6 };
+const SHAPE_CAP: Record<string, number> = { mouth_ah: 0.5, mouth_ee: 0.3, mouth_oo: 0.35, mouth_osoft: 0.75, mouth_eh: 0.6 };
 
 export interface AnimInput {
   state: StageState;
@@ -181,11 +181,11 @@ export class Animator {
       const [eh, ah, fv, ee, oo] = vis;
       const closed = vis.length > 5 ? vis[5] : 0;
       const voc = eh + ah + ee + oo;
-      const open = (0.35 + 0.65 * smooth(0.3, 0.8, voc)) * smooth(0.03, 0.15, voc);   // opens and partly closes with each syllable
+      const open = Math.min(1, 1.1 * (0.35 + 0.65 * smooth(0.3, 0.8, voc))) * smooth(0.03, 0.15, voc);   // opens and partly closes with each syllable
       const hasMid = this.L("mouth_mid") >= 0, hasSoft = this.L("mouth_osoft") >= 0;
       if (voc > 0.005) {
         const sEh = eh / voc, sAh = ah / voc, sEe = ee / voc, sOo = oo / voc;
-        const wide = 0.6 * smooth(0.7, 0.95, voc);   // only strong syllables take some of the wide "ah"
+        const wide = 0.75 * smooth(0.66, 0.94, voc);   // only strong syllables take some of the wide "ah"
         // Candidate shapes, then "winner takes most": two open shapes blended at similar strength
         // show a faint double lip and a washed-out gap, so the strongest shape gets nearly all of it.
         const cand: Array<[string, number]> = hasMid
