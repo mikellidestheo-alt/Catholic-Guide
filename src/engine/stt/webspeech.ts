@@ -44,7 +44,9 @@ export class WebSpeechStt {
       if (err === "service-not-allowed" && apple) this.h.onError("denied", "Speaking needs Siri and Dictation turned on (Settings, then Siri, and Settings, then General, then Keyboard). Or tap the microphone key on the keyboard, or type.");
       else if (err === "not-allowed" || err === "service-not-allowed") this.h.onError("denied", apple
         ? "The microphone is blocked. Allow it in Settings, then Safari, then Microphone. Or use the microphone key on the keyboard."
-        : "The microphone is blocked. Click the padlock in the address bar and allow the microphone.");
+        : /Android/.test(navigator.userAgent)
+          ? "The microphone is blocked. Tap the icon left of the address (or the three dots, then Settings, then Site settings, then Microphone) and allow it. Or use the microphone key on the keyboard."
+          : "The microphone is blocked. Click the padlock in the address bar and allow the microphone.");
       else if (err === "no-speech") this.h.onError("no-speech", "No speech was heard.");
       else if (err === "network") this.h.onError("network", "Speech recognition needs the internet and could not connect.");
       else if (err !== "aborted") this.h.onError("other", `Speech recognition problem: ${err}`);

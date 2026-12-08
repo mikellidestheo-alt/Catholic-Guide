@@ -2,6 +2,7 @@ import type { Frame } from "./renderer.ts";
 import type { Manifest } from "./assets.ts";
 import type { StageState } from "../shared/bus.ts";
 import type { Gaze, Mood } from "../shared/types.ts";
+import type { Cue } from "../shared/cues.ts";
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -23,17 +24,16 @@ const GAZE_POSE: Record<Gaze, { yaw: number; pitch: number }> = {
 };
 
 /**
- * Resting upper-face expression per mood (layer -> weight). Tuned for the placeholder bust; re-tune by eye
- * once the guide's own portrait is in (PLAN.md, phase 5). A light smile suits a friendly tutor, unlike
- * Socrates (whose teacher asked for none): it is kept small until it can be checked on the real face.
+ * Resting expression per mood (layer -> weight), tuned by eye on Brother Anselm's portrait. His base
+ * picture already has a faint kind smile; "warm" deepens it a little, "concerned" takes it away.
  */
 const MOOD_REST: Record<Mood, Record<string, number>> = {
   neutral: {},
-  warm: { brows_raised: 0.16 },
-  earnest: { brows_raised: 0.26 },
-  thoughtful: { brow_right: 0.35 },
-  surprised: { brows_raised: 0.95 },
-  concerned: { brows_furrowed: 0.45 },
+  warm: { brows_raised: 0.12, mouth_wry: 0.35, wry_up: 0.3 },
+  earnest: { brows_raised: 0.22 },
+  thoughtful: { brow_right: 0.4, mouth_wry: 0.12 },
+  surprised: { brows_raised: 0.9 },
+  concerned: { brows_furrowed: 0.4, stern_up: 0.3 },
 };
 /** While speaking: extra mouth character blended in on top of the visemes. */
 const MOOD_SPEAK: Record<Mood, Record<string, number>> = {
@@ -62,6 +62,12 @@ export interface AnimInput {
   mirrorGaze: boolean;
   dust: boolean;
   lampFlicker: number;
+  /** what is being said (or was just shown): cues read from the words, see shared/cues.ts */
+  cue?: Cue | null;
+  /** how far through that sentence the voice is, 0..1 */
+  cueT?: number;
+  /** true when the cue is a reaction to a shown (not spoken) reply */
+  reacting?: boolean;
 }
 
 interface Dust { x: number; y: number; vy: number; ph: number; size: number; a: number; }
@@ -93,6 +99,12 @@ export class Animator {
   private lastGazeTarget = 0;
   /** relaxed speaking gap between syllables, and which brow leads an emphasis */
   private talkGate = 0; private pulseSide = 0;
+  /** speech cues: which events of the current cue have fired, and the looks they started */
+  private cueRef: Cue | null = null; private cueFired = 0; private lastCueT = 0;
+  private lookUp = 0; private lookAside = 0; private asideSide = 1;
+  private cueSmile = 0; private cueGrave = 0; private cueQ = 0;
+  /** a contented settle after he finishes speaking */
+  private afterglow = 0; private wasTalking = false;
   frame: Frame;
 
   constructor(manifest: Manifest) {
@@ -183,13 +195,52 @@ export class Animator {
       set("mouth_rest", this.talkGate * (1 - closed) * clamp(1 - open * 1.2) * 0.85);
     } else this.talkGate = approach(this.talkGate, 0, dt, 0.08, 0.35);
 
+    // ---- cues from the words being said ----
+    const cue = inp.cue ?? null, cueT = clamp(inp.cueT ?? 0);
+    if (cue !== this.cueRef) { this.cueRef = cue; this.cueFired = 0; this.lastCueT = 0; }
+    if (cue) {
+      for (let i = this.cueFired; i < cue.events.length; i++) {
+        const e = cue.events[i];
+        if (cueT < e.at) break;
+        this.cueFired = i + 1;
+        if (cueT - e.at > 0.25) continue;   // jumped past it (a long frame): skip rather than act late
+        if (e.kind === "up") { this.lookUp = e.strength; this.glanceX = 0; this.glanceY = 0.55 * e.strength; this.glanceUntil = t + 0.75; }
+        else if (e.kind === "aside") {
+          this.asideSide = this.rng() < 0.6 ? 1 : -1;
+          this.lookAside = e.strength; this.glanceX = 0.45 * this.asideSide; this.glanceY = -0.05; this.glanceUntil = t + 0.6;
+          this.pulse = 1; this.pulseAmp = 0.7; this.pulseSide = 1; this.lastPulse = t;
+        } else if (e.kind === "nod") { this.nod = Math.max(this.nod, (0.45 + 0.4 * (cue.emphasis)) * e.strength); }
+        else if (e.kind === "brows") { this.pulse = 1; this.pulseAmp = e.strength; this.pulseSide = 0; this.lastPulse = t; }
+        this.nextGlance = Math.max(this.nextGlance, t + 2.5);
+      }
+      this.lastCueT = cueT;
+    }
+    this.lookUp = Math.max(0, this.lookUp - dt * 1.1);
+    this.lookAside = Math.max(0, this.lookAside - dt * 1.3);
+    this.cueSmile = approach(this.cueSmile, cue ? cue.smile : 0, dt, 0.25, 0.6);
+    this.cueGrave = approach(this.cueGrave, cue ? cue.grave : 0, dt, 0.25, 0.8);
+    this.cueQ = approach(this.cueQ, cue && cue.question ? smooth(0.5, 0.95, cueT) : 0, dt, 0.15, 0.5);
+    const mood: Mood = cue?.mood && inp.mood !== "concerned" ? cue.mood : inp.mood;
+
     // ---- mood: resting expression and speaking bias ----
     const speakMix = smooth(0.05, 0.35, this.activity);
-    for (const [k, v] of Object.entries(MOOD_REST[inp.mood])) {
+    for (const [k, v] of Object.entries(MOOD_REST[mood])) {
       const isMouth = k.startsWith("mouth_");
       set(k, isMouth ? v * (1 - speakMix) : v * (1 - 0.35 * speakMix));
     }
-    for (const [k, v] of Object.entries(MOOD_SPEAK[inp.mood])) set(k, v * speakMix * 0.6);
+    for (const [k, v] of Object.entries(MOOD_SPEAK[mood])) set(k, v * speakMix * 0.6);
+    // what the words carry: a smile in the voice, a graver face, brows rising on a question
+    set("mouth_smile", 0.22 * this.cueSmile * speakMix);
+    set("mouth_stern", 0.2 * this.cueGrave * speakMix);
+    set("brows_furrowed", 0.28 * this.cueGrave);
+    set("brows_raised", 0.38 * this.cueQ);
+    if (inp.reacting) { set("mouth_wry", 0.5 * this.cueSmile); set("wry_up", 0.35 * this.cueSmile); set("stern_up", 0.4 * this.cueGrave); }
+    // after he finishes speaking the face settles into a small contented smile, unless the subject is grave
+    const talkingNow = inp.speaking || inp.external >= 0;
+    if (this.wasTalking && !talkingNow) this.afterglow = mood === "concerned" || this.cueGrave > 0.3 ? 0 : 1;
+    this.wasTalking = talkingNow;
+    this.afterglow = Math.max(0, this.afterglow - dt / 5);
+    set("mouth_wry", 0.3 * Math.sin(Math.PI * Math.min(1, (1 - this.afterglow) * 1.2)) * (this.afterglow > 0 ? 1 : 0));
 
     // ---- state ----
     if (inp.state === "listening") { set("brows_raised", 0.14); set("brow_left", 0.18); }
@@ -212,7 +263,7 @@ export class Animator {
     this.pulse = Math.max(0, this.pulse - dt * 1.6);
     this.nod = Math.max(0, this.nod - dt * 2.2);
     const pulseShape = this.pulseAmp * Math.sin(Math.PI * Math.min(1, 1 - this.pulse)) * (this.pulse > 0 ? 1 : 0);   // rises and falls, no jump
-    if (inp.mood === "concerned") set("brows_furrowed", 0.12 * pulseShape);
+    if (mood === "concerned") set("brows_furrowed", 0.12 * pulseShape);
     else if (this.pulseSide !== 0 && this.L("brow_left") >= 0) set(this.pulseSide < 0 ? "brow_left" : "brow_right", 0.55 * pulseShape);
     else set("brows_raised", 0.2 * pulseShape);
     // slow wandering of the brows while he talks, so the face is never frozen
@@ -273,9 +324,11 @@ export class Animator {
     const gp = GAZE_POSE[inp.gaze];
     const flip = inp.mirrorGaze ? -1 : 1;
     const ty = gp.yaw * flip * 0.85;
-    const tp = gp.pitch + (inp.state === "thinking" ? -0.35 : 0) + (inp.state === "listening" ? 0.05 : 0) - 0.12 * this.nod;
+    const tp = gp.pitch + (inp.state === "thinking" ? -0.35 : 0) + (inp.state === "listening" ? 0.05 : 0) - 0.12 * this.nod
+      + 0.16 * smooth(0, 0.5, this.lookUp);
+    const tyCue = 0.14 * this.asideSide * smooth(0, 0.5, this.lookAside);
     const k = 14, c = 2 * Math.sqrt(k) * 0.85;
-    this.yawV += (k * (ty - this.yaw) - c * this.yawV) * dt; this.yaw += this.yawV * dt;
+    this.yawV += (k * (ty + tyCue - this.yaw) - c * this.yawV) * dt; this.yaw += this.yawV * dt;
     this.pitchV += (k * (tp - this.pitch) - c * this.pitchV) * dt; this.pitch += this.pitchV * dt;
 
     // ---- eyes: they lead the head, glance about, and never hold perfectly still ----

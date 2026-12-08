@@ -47,6 +47,8 @@ uniform float u_dim;
 uniform float u_flicker;
 uniform vec2 u_pivot;        // bust pivot, canvas px (y down)
 uniform float u_bustScale;   // canvas px per bust px
+uniform float u_plinth;      // 1: a bust standing on a plinth (contact shadows); 0: a portrait that runs off the frame
+uniform float u_lamp;        // strength of the warm pool of light behind the head
 void main() {
   vec2 px = vec2(v_uv.x, 1.0 - v_uv.y) * u_res;
   // cover-fit
@@ -60,12 +62,12 @@ void main() {
   // warm pool of lamplight behind the head, upper left
   vec2 lampP = vec2(u_pivot.x - 0.10 * u_res.x, u_pivot.y - 0.62 * u_res.y);
   float d = length((px - lampP) / vec2(0.55 * u_res.x, 0.70 * u_res.y));
-  c += vec3(0.34, 0.20, 0.09) * exp(-d * d * 1.7) * 0.55 * u_flicker;
+  c += vec3(0.34, 0.20, 0.09) * exp(-d * d * 1.7) * 0.55 * u_flicker * u_lamp;
   // contact shadow under / right of the bust
   vec2 sp = (px - (u_pivot + vec2(0.06 * u_res.x, 0.012 * u_res.y))) / vec2(0.30 * u_res.x, 0.045 * u_res.y);
-  c *= 1.0 - 0.55 * exp(-dot(sp, sp) * 1.6);
+  c *= 1.0 - 0.55 * u_plinth * exp(-dot(sp, sp) * 1.6);
   vec2 cs = (px - (u_pivot + vec2(0.20 * u_res.x, -0.26 * u_res.y))) / vec2(0.11 * u_res.x, 0.30 * u_res.y);
-  c *= 1.0 - 0.28 * exp(-dot(cs, cs) * 1.2);
+  c *= 1.0 - 0.28 * u_plinth * exp(-dot(cs, cs) * 1.2);
   o = vec4(c, 1.0);
 }`;
 
@@ -183,6 +185,9 @@ uniform int u_blinkIdx;       // layer index of the closed-eye image, or -1
 uniform float u_blink;        // blink progress 0..1
 uniform int u_gazeMask;       // bit i set when layer i is an eye-direction layer
 uniform float u_eyeDark;
+uniform vec2 u_blinkBand;     // lid travel, crop px: open lid top -> closed lid line
+uniform float u_shadeAmt;     // how much the synthetic-depth lighting changes the picture
+uniform vec3 u_tint;
 
 vec2 decode(vec2 v) { return (v - 0.5) * 2.0 * u_flowLimit; }
 
@@ -243,7 +248,7 @@ void main() {
       if (i == u_blinkIdx) {
         // the eyelid comes down from the brow and goes back up: wipe the closed-eye image top to bottom
         float ey = cuv.y * u_crop.w;
-        float edge = mix(36.0, 168.0, u_blink);
+        float edge = mix(u_blinkBand.x, u_blinkBand.y, u_blink);
         cover = w * (1.0 - smoothstep(edge - 5.0, edge + 5.0, ey));
       }
       col = mix(col, L.rgb, clamp(cover * L.a, 0.0, 1.0));
@@ -257,9 +262,9 @@ void main() {
   vec3 n = normalize(vec3(-dx * 9.0, dy * 9.0, 1.0));
   vec3 L = normalize(vec3(-0.55 + 0.25 * u_lampX + u_yaw * 0.25, 0.55 + u_pitch * 0.10, 0.62));
   vec3 L0 = normalize(vec3(-0.55, 0.55, 0.62));
-  float shade = mix(1.0, clamp(dot(n, L) / max(dot(vec3(0.0, 0.0, 1.0), L0), 0.2), 0.7, 1.35), 0.45);
+  float shade = mix(1.0, clamp(dot(n, L) / max(dot(vec3(0.0, 0.0, 1.0), L0), 0.2), 0.7, 1.35), u_shadeAmt);
   col *= shade;
-  col *= vec3(1.07, 0.98, 0.86) * u_flicker * 0.98;
+  col *= u_tint * u_flicker * 0.98;
   // cool rim on the shadow side of the silhouette
   float rim = smoothstep(0.30, 0.0, d) * b.a;
   col += vec3(0.10, 0.14, 0.20) * rim * u_rimBoost;
@@ -449,12 +454,40 @@ export class StageRenderer {
     // bust placement
     const man = this.assets.manifest;
     const bb = man.bust.bbox;
-    const fill = 0.79;
-    const s = (fill * H) / (bb[3] - bb[1]);
-    const cxb = (bb[0] + bb[2]) / 2, cyb = (bb[1] + bb[3]) / 2;
+    const look = lookOf(man);
     const px = man.bust.pivot[0], py = man.bust.pivot[1];
-    const pivotX = W / 2 + (px - cxb) * s;
-    const pivotY = H * 0.465 + (py - cyb) * s;
+    let s: number, pivotX: number, pivotY: number;
+    const size = man.bust.size;
+    if (bb[3] >= size[1] - 4) {
+      // A portrait that runs off the bottom of its picture: stand it on the bottom edge of the canvas
+      // and make it at least as wide as the canvas, so no cut edge of the photograph ever shows.
+      // When that would push the top of the head out of view (a wide, short phone strip), the head
+      // keeps a small margin and the chest runs off the bottom instead.
+      const over = 1.04;   // a little overscan: the head sway must not uncover an edge
+      const edgeY = man.bust.edgeY ?? size[1];
+      const sFull = (0.93 * H) / (size[1] - bb[1]);
+      let top: number;
+      if (size[0] * sFull >= over * W) {
+        // tall screen: the whole figure, standing on the bottom edge
+        s = sFull;
+        top = H - size[1] * s + 0.012 * H;
+      } else {
+        // wide, short screen (a phone's face strip): head and shoulders down to just above the rows where the
+        // photograph's side edges begin, so only the natural outline shows, never a cut edge.
+        s = Math.max(sFull, (0.94 * H) / (edgeY - bb[1]));
+        top = 0.04 * H - bb[1] * s;
+      }
+      const headTop = top + bb[1] * s;
+      if (headTop < 0.035 * H) top += 0.035 * H - headTop;
+      pivotX = W / 2 + (px - size[0] / 2) * s;
+      pivotY = top + py * s;
+    } else {
+      const fill = 0.79;
+      s = (fill * H) / (bb[3] - bb[1]);
+      const cxb = (bb[0] + bb[2]) / 2, cyb = (bb[1] + bb[3]) / 2;
+      pivotX = W / 2 + (px - cxb) * s;
+      pivotY = H * 0.465 + (py - cyb) * s;
+    }
 
     // ---- backdrop ----
     gl.disable(gl.BLEND);
@@ -469,6 +502,8 @@ export class StageRenderer {
     gl.uniform1f(this.uni(this.progBack, "u_flicker"), f.flicker);
     gl.uniform2f(this.uni(this.progBack, "u_pivot"), pivotX, pivotY);
     gl.uniform1f(this.uni(this.progBack, "u_bustScale"), s);
+    gl.uniform1f(this.uni(this.progBack, "u_plinth"), look.plinth);
+    gl.uniform1f(this.uni(this.progBack, "u_lamp"), look.lamp);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     // ---- bust ----
@@ -506,7 +541,11 @@ export class StageRenderer {
     gl.uniform1f(this.uni(this.progBust, "u_pitch"), this.opts.parallax ? f.pitch : 0);
     gl.uniform1f(this.uni(this.progBust, "u_flicker"), f.flicker);
     gl.uniform1f(this.uni(this.progBust, "u_lampX"), f.lampX);
-    gl.uniform1f(this.uni(this.progBust, "u_rimBoost"), 1.0);
+    gl.uniform1f(this.uni(this.progBust, "u_rimBoost"), look.rim);
+    gl.uniform1f(this.uni(this.progBust, "u_shadeAmt"), look.shade);
+    gl.uniform3f(this.uni(this.progBust, "u_tint"), look.tint[0], look.tint[1], look.tint[2]);
+    const band = man.blink ? [man.blink[0] - cr.y, man.blink[1] - cr.y] : [36, 168];
+    gl.uniform2f(this.uni(this.progBust, "u_blinkBand"), band[0], band[1]);
     gl.uniform1i(this.uni(this.progBust, "u_blinkIdx"), this.blinkIdx);
     gl.uniform1f(this.uni(this.progBust, "u_blink"), f.blink);
     gl.uniform1i(this.uni(this.progBust, "u_gazeMask"), this.gazeMask);
@@ -532,4 +571,10 @@ export class StageRenderer {
     gl.uniform1f(this.uni(this.progVig, "u_flicker"), f.flicker);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
+}
+
+/** How the picture is lit and staged. A marble bust gets the full oil-lamp treatment; a photograph only a light touch. */
+export function lookOf(man: LoadedAssets["manifest"]) {
+  const d = { shade: 0.45, tint: [1.07, 0.98, 0.86] as [number, number, number], rim: 1.0, plinth: 1, lamp: 1 };
+  return { ...d, ...(man.look ?? {}) };
 }

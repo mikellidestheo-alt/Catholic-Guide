@@ -1,9 +1,20 @@
+# Plan, round 3: Brother Anselm's portrait, reactive animation, Free chat, phones
+
+Done in this round:
+- **Art:** 24 friar images from the user's Drive (numeric names identified by difference maps and contact sheets; every image registered to the base within 1 px). Saved as `assets/mapped/<name>.jpg`.
+- **Preprocessing** (`tools/preprocess_assets.py`) re-measured for this face: crop, region priors, iris centres, gaze shifts, pivot, blink band, flow limit 48 px (the "ah" jaw drop). New cut-out for a dark brown habit on charcoal: background seeded only above the shoulders, chroma and texture cues, row-convex fill, widening below the neck. Square backdrop (the cloister).
+- **Renderer:** a portrait that runs off the photo is stood on the bottom of the canvas (tall screens) or framed to head and shoulders above the photo's cut edges (wide phone strips); a "photo" look (light shading, no plinth shadows) from the manifest.
+- **Reacting to speech:** `src/shared/cues.ts` reads each sentence (sacred words, contrasts, grave subjects, praise, lists, questions, exclamations) into timed cues; the stage plays them in step with the voice; the animator turns them into glances, head turns, nods, brows, smiles and a graver mouth. Text-only replies get a short reaction; typing gets an attentive look; a contented settle after speaking.
+- **Free chat** mode (types, persona, mock, 6 eval items).
+- **Phones:** fixed-height app layout (face arch, topic, scrolling chips, conversation, safe areas), short landscape layout, Android keyboard detection (`interactive-widget=resizes-content`), Android mic help, low-memory phones start text-only, growing text box.
+
 # Plan, round 2: content, exam coaching, iPad tuning, art prompt
 
 > **Status (December 2026).**
 > - **Round 1 (done):** scaffold, student page, Worker.
 > - **Round 2 (done):** content, exam coaching, iPad tuning, art prompt.
-> - **Still waiting on the school:** the portrait art, the RS content review and the live evaluation. See NEEDED.md.
+> - **Round 3 (done):** the portrait, reactive animation, Free chat, phone layouts.
+> - **Still waiting on the school:** the RS content review and the live evaluation. See NEEDED.md.
 > - **Not built:** the daily request cap from round 1. The Anthropic spend limit is the cost ceiling.
 
 

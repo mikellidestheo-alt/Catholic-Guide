@@ -13,21 +13,17 @@
 - **Knowledge packs:** all seven are written (`content/packs/`).
 - **Character name:** Brother Anselm.
 - **Anthropic key:** created.
+- **The portrait art:** all 24 images, from the Drive "Friar" folder. They are in `assets/mapped/`, cut into layers in `public/assets/`, and Brother Anselm now replaces the Socrates placeholder.
 
 ## Still needed
 
-### 1. The portrait art
-Use the master prompt in **ART-PROMPT.md** with the Gemini Flow agent (square 1:1).
-- Upload the 24 images to `assets/original/`, or send them in the chat. I then process them and tune the animation.
-- Until then, the page shows the Socrates bust as a placeholder.
-
-### 2. Deploy the Worker (when you're ready)
+### 1. Deploy the Worker (when you're ready)
 Follow SETUP.md steps 1 to 4. Cloudflare needs nothing from me in advance; you need:
 - your new Anthropic key, as the Worker secret `ANTHROPIC_API_KEY`;
-- your class code, as the Worker secret `SESSION_CODE`. Type it only into Cloudflare and into the app on each iPad, never into a GitHub file;
+- your class code, as the Worker secret `SESSION_CODE`. Type it only into Cloudflare and into the app on each device, never into a GitHub file;
 - the Worker address. Tell me only if it is not `https://catholic-guide.mikellidestheo.workers.dev`.
 
-### 3. A content review by an RS teacher
+### 2. A content review by an RS teacher
 - Read the packs in `content/packs/`. Search for **REVIEW** first: those lines are details that may have changed or that I could not confirm, such as:
   - the current status of the UK assisted-dying bill;
   - the latest news from Sudan;
@@ -35,5 +31,5 @@ Follow SETUP.md steps 1 to 4. Cloudflare needs nothing from me in advance; you n
 - Check the persona (`content/persona.md`).
 - Read the results of the live evaluation (SETUP.md, "Run the evaluation"). Paste the summary back to me and I'll fix whatever it shows.
 
-### 4. On each iPad
-Add to Home Screen, enter the class code, and turn the voice on once on Wi-Fi (SETUP.md step 5).
+### 3. On each device
+Add it to the home screen (iPad, iPhone or Android), enter the class code, and turn the voice on once on Wi-Fi (SETUP.md step 5).

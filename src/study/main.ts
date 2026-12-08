@@ -22,7 +22,10 @@ const PREFS_KEY = "cguide.prefs";
 
 let settings: Settings = loadSettings();
 const getSettings = () => settings;
-let voiceOn = settings.voice.provider !== "none" && localStorage.getItem(VOICE_KEY) !== "0";
+// Phones with little memory start with the text only (the voice model is large); one tap turns it on.
+const lowMemory = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
+const savedVoice = localStorage.getItem(VOICE_KEY);
+let voiceOn = settings.voice.provider !== "none" && (savedVoice === null ? !lowMemory : savedVoice !== "0");
 
 // ───────── core objects ─────────
 let stage: Stage | null = null;
@@ -72,16 +75,22 @@ window.addEventListener("keydown", unlock, { once: true });
 // ───────── iPad: fit the page to the visible area (the keyboard shrinks it) ─────────
 {
   const vv = window.visualViewport;
+  // The tallest the screen has been in this orientation: Android shrinks the whole window for the keyboard
+  // (interactive-widget=resizes-content), iOS only the visual viewport, so compare with that, not innerHeight.
+  let tallest = 0, orient = "";
   const fit = () => {
     const h = vv ? vv.height : window.innerHeight;
     document.documentElement.style.setProperty("--vvh", `${Math.round(h)}px`);
-    const kb = !!vv && window.innerHeight - vv.height > 140 && document.activeElement?.tagName === "TEXTAREA";
+    const o = window.innerWidth > window.innerHeight + 140 ? "l" : "p";
+    if (o !== orient) { orient = o; tallest = 0; }
+    tallest = Math.max(tallest, window.innerHeight, h);
+    const kb = tallest - h > 140 && document.activeElement?.tagName === "TEXTAREA";
     if (kb !== document.body.classList.contains("kb")) {
       document.body.classList.toggle("kb", kb);
       const log = document.getElementById("log");
       if (log) log.scrollTop = log.scrollHeight; // keep the latest message in view above the keyboard
     }
-    if (vv && vv.offsetTop > 0 && window.innerWidth >= 600) window.scrollTo(0, 0); // Safari scrolls the page up under the keyboard
+    if (vv && vv.offsetTop > 0) window.scrollTo(0, 0); // Safari scrolls the page up under the keyboard
   };
   vv?.addEventListener("resize", fit);
   vv?.addEventListener("scroll", fit);
@@ -120,12 +129,30 @@ const input = $<HTMLTextAreaElement>("input");
 async function ask(fromSpeech = false) {
   const text = input.value.trim();
   if (!text) return;
+  window.clearTimeout(typingTimer);
   input.value = "";
+  input.style.height = "";
   unlock();
   void loadVoice();
   await tutor.submit(text, { fromSpeech });
 }
 $<HTMLFormElement>("ask").addEventListener("submit", (e) => { e.preventDefault(); void ask(); });
+// While the student types, he looks at them attentively; a few seconds after they stop, he relaxes.
+let typingTimer: number | undefined;
+const relax = () => { window.clearTimeout(typingTimer); if (!tutor.busy && !listening) sink.send({ t: "state", state: "idle" }); };
+input.addEventListener("input", () => {
+  if (tutor.busy || listening || !input.value.trim()) return;
+  sink.send({ t: "state", state: "listening", gaze: "student" });
+  window.clearTimeout(typingTimer);
+  typingTimer = window.setTimeout(relax, 3500);
+});
+input.addEventListener("blur", relax);
+// The text box grows with what is typed (up to a few lines), then scrolls.
+const grow = () => { input.style.height = "auto"; input.style.height = `${Math.min(input.scrollHeight + 2, 140)}px`; };
+input.addEventListener("input", grow);
+const narrow = window.matchMedia("(max-width: 599px), (max-height: 500px)");
+const placeholder = () => { input.placeholder = narrow.matches ? "Ask a question…" : "Ask a question, e.g. What do Catholics believe about life after death?"; };
+narrow.addEventListener("change", placeholder); placeholder();
 input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void ask(); } });
 $("stopBtn").addEventListener("click", () => tutor.stop());
 window.addEventListener("keydown", (e) => { if (e.key === "Escape" && tutor.busy) tutor.stop(); });

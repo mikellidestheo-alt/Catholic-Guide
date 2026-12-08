@@ -6,12 +6,18 @@ export interface LayerInfo {
   flow?: string;
 }
 export interface Manifest {
-  bust: { file: string; depth: string; size: [number, number]; bbox: [number, number, number, number]; pivot: [number, number] };
+  bust: { file: string; depth: string; size: [number, number]; bbox: [number, number, number, number]; pivot: [number, number];
+    /** first row where the figure reaches the side edges of the photograph (a portrait that runs off the frame) */
+    edgeY?: number };
   crop: { x: number; y: number; w: number; h: number };
   flowLimit: number;
   backdrop: { file: string; size: [number, number] };
   layers: LayerInfo[];
   anchors: Record<string, [number, number]>;
+  /** eyelid travel for the blink wipe, bust px (top of the open lid, closed lid line) */
+  blink?: [number, number];
+  /** lighting and staging overrides, see lookOf() in renderer.ts */
+  look?: Partial<{ shade: number; tint: [number, number, number]; rim: number; plinth: number; lamp: number }>;
 }
 export interface LoadedAssets {
   manifest: Manifest;

@@ -65,15 +65,30 @@ The Worker stores no conversations.
 - If the address Cloudflare shows in step 3 is the same, there is nothing to do.
 - If it is different, open `content/settings.json` on GitHub, press the pencil, change `"workerUrl"` to the address Cloudflare shows (no slash at the end), and **Commit changes**. The site redeploys in about three minutes.
 
-## 5. Put it on each iPad (once per student)
+## 5. Put it on each device (once per student)
 
-1. On the iPad, open `https://mikellidestheo-alt.github.io/Catholic-Guide/` in **Safari**.
+The app is built for iPads first, and it also works on iPhones and Android phones.
+
+### iPad or iPhone
+
+1. On the iPad or iPhone, open `https://mikellidestheo-alt.github.io/Catholic-Guide/` in **Safari**.
 2. Tap the **Share** button, then **Add to Home Screen**, then **Add**. A Brother Anselm icon appears.
-3. **Open it from that icon** from now on. It opens full screen like an app, and the iPad keeps its settings and conversation. Safari deletes the storage of websites that go unused for seven days; a home-screen app keeps it.
+3. **Open it from that icon** from now on. It opens full screen like an app, and the device keeps its settings and conversation. Safari deletes the storage of websites that go unused for seven days; a home-screen app keeps it.
 4. In the app, tap **Practice mode** (or **Settings**), type the class code, and tap **Save**. The **Practice mode** label disappears.
    - The home-screen app has its own storage, separate from Safari. Type the code inside the app, not in Safari.
 5. Tap **Voice on** once to download the voice (about 44 MB, once). Do this on the school Wi-Fi.
 6. **Microphone (optional):** the microphone button needs **Siri** and **Dictation** turned on (Settings → Siri; Settings → General → Keyboard → Enable Dictation). Students can always use the microphone key on the iPad keyboard instead, or type. Spoken questions are turned into text by Apple.
+
+### Android phone or tablet
+1. Open `https://mikellidestheo-alt.github.io/Catholic-Guide/` in **Chrome**.
+2. Tap the **three dots** (top right), then **Add to Home screen** (or **Install app**), then **Install**.
+3. Open it from the new icon. Type the class code in **Practice mode** (or **Settings**) and tap **Save**.
+4. **Voice:** phones with little memory start with the text only. Tap **Voice off** to turn the voice on; it downloads about 44 MB once, so use Wi-Fi.
+5. **Microphone:** Chrome asks the first time; tap **Allow**. Spoken questions are turned into text by Google. The keyboard's own microphone key works too.
+
+### What students will see
+- **Explain**, **Quiz me**, **Exam practice** and **Free chat** (an open conversation with Brother Anselm about faith, life and the big questions; all the same safety rules apply).
+- Brother Anselm reacts to what he says: he glances up when he speaks of God or prayer, looks aside and raises a brow at "however" or another point of view, looks graver on hard subjects such as war or suffering, smiles at praise, nods through lists and lifts his brows on a question. When the voice is off he still reacts briefly to each answer, and he looks at the student attentively while they type.
 
 ## 6. Before students use it (required)
 
@@ -82,7 +97,7 @@ The Worker stores no conversations.
 - [ ] **Content review:** an RS teacher or the chaplain reads the knowledge packs in `content/packs/` (search them for `REVIEW` first: those are details to confirm) and checks the evaluation results (below).
 - [ ] **School policy:** confirm that using an AI study tool fits the school's AI and data policy. Tell students and parents:
   - typed questions go to Anthropic through the Worker;
-  - the microphone sends audio to the browser maker (Apple on an iPad);
+  - the microphone sends audio to the browser maker (Apple on an iPad or iPhone, Google on Android);
   - nothing is stored on the server, and the conversation stays on the student's device.
 - [ ] The Anthropic workspace has a monthly spend limit.
 

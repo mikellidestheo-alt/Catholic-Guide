@@ -5,6 +5,7 @@ import { Player } from "./player.ts";
 import { Subtitles } from "./subtitles.ts";
 import type { FromStage, StageState, ToStage } from "../shared/bus.ts";
 import type { Gaze, Mood, Settings } from "../shared/types.ts";
+import { cueFor, cueForReply, type Cue } from "../shared/cues.ts";
 
 export interface StageOptions {
   canvas: HTMLCanvasElement;
@@ -116,6 +117,7 @@ export class Stage {
       case "look": this.mood = m.mood; this.gaze = m.gaze; break;
       case "kill":
         this.player.kill();
+        this.react = null;
         this.state = "idle";
         this.subs?.hide(0);
         this.external = -1;
@@ -130,6 +132,9 @@ export class Stage {
         break;
       case "config": this.applyConfig(m.stage, m.mirrorGaze, m.audio); break;
       case "hello": this.heartbeat(true); break;
+      case "react":
+        this.react = { cue: cueForReply(m.text), start: performance.now(), dur: 2800 };
+        break;
     }
   }
 
@@ -155,6 +160,23 @@ export class Stage {
   setMaxFps(n: number) { this.opts.maxFps = n; }
 
   private mouth = new Float32Array(6);
+  private cues = new Map<string, Cue>();
+  private react: { cue: Cue; start: number; dur: number } | null = null;
+  /** Cue for the sentence being spoken now (cached per item), or the reaction to a shown reply. */
+  private cueNow(active: ReturnType<Player["update"]>): { cue: Cue | null; t: number; reacting: boolean } {
+    if (active) {
+      this.react = null;
+      let c = this.cues.get(active.id);
+      if (!c) { c = cueFor(active.text); this.cues.set(active.id, c); if (this.cues.size > 40) this.cues.delete(this.cues.keys().next().value!); }
+      return { cue: c, t: this.player.progress(active), reacting: false };
+    }
+    if (this.react) {
+      const t = (performance.now() - this.react.start) / this.react.dur;
+      if (t < 1) return { cue: this.react.cue, t, reacting: true };
+      this.react = null;
+    }
+    return { cue: null, t: 0, reacting: false };
+  }
   private tick(dt: number) {
     const cv = this.opts.canvas;
     this.r.resize(cv.clientWidth || innerWidth, cv.clientHeight || innerHeight, window.devicePixelRatio || 1);
@@ -164,7 +186,11 @@ export class Stage {
     const state: StageState = speaking || this.external >= 0 ? "speaking" : this.state === "speaking" ? "idle" : this.state;
     const withTrack = !!active && !!active.track;
     const s = this.opts.settings;
+    const cn = this.cueNow(active);
     const frame = this.a.update(dt, {
+      cue: cn.cue,
+      cueT: cn.t,
+      reacting: cn.reacting,
       state,
       mood: this.mood,
       gaze: this.gaze,

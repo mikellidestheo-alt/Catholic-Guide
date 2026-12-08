@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <meta name="robots" content="noindex" />
 <meta name="theme-color" content="#f4efe4" />
 <!-- iPad: "Add to Home Screen" opens it full screen like an app (and Safari keeps its storage) -->
@@ -26,8 +26,8 @@
       </div>
     </div>
     <div class="top-actions">
-      <button id="practiceChip" type="button" class="chip practice" hidden title="Canned answers until the class code is entered. Tap to open Settings.">Practice mode</button>
-      <button id="newBtn" class="btn ghost small" type="button">New conversation</button>
+      <button id="practiceChip" type="button" class="chip practice" hidden title="Canned answers until the class code is entered. Tap to open Settings."><span class="long">Practice mode</span><span class="short">Practice</span></button>
+      <button id="newBtn" class="btn ghost small" type="button" aria-label="New conversation"><span class="long">New conversation</span><span class="short" aria-hidden="true">New</span></button>
       <button id="settingsBtn" class="btn ghost small" type="button" aria-haspopup="dialog">Settings</button>
     </div>
   </header>
@@ -48,10 +48,12 @@
         <label for="topic">Topic</label>
         <select id="topic"></select>
 
+        <div class="strip">
         <div class="modes" role="radiogroup" aria-label="How should the guide help?">
           <button type="button" class="mode" role="radio" data-mode="explain" aria-checked="true">Explain</button>
           <button type="button" class="mode" role="radio" data-mode="quiz" aria-checked="false">Quiz me</button>
           <button type="button" class="mode" role="radio" data-mode="exam" aria-checked="false">Exam practice</button>
+          <button type="button" class="mode" role="radio" data-mode="chat" aria-checked="false">Free chat</button>
         </div>
 
         <div class="row tools">
@@ -59,7 +61,8 @@
           <button id="stopBtn" type="button" class="btn small" disabled>Stop</button>
           <button id="helpBtn" type="button" class="btn small ghost">How to use</button>
         </div>
-        <p class="hint"><strong>Explain</strong>: ask anything about the Catholic view. <strong>Quiz me</strong>: quick questions to test yourself. <strong>Exam practice</strong>: a real-style exam question, then an estimated mark and how to improve.</p>
+        </div>
+        <p class="hint"><strong>Explain</strong>: ask anything about the Catholic view. <strong>Quiz me</strong>: quick questions to test yourself. <strong>Exam practice</strong>: a real-style exam question, then an estimated mark and how to improve. <strong>Free chat</strong>: talk with Brother Anselm about faith, life and the big questions.</p>
       </div>
     </section>
 
@@ -68,7 +71,7 @@
       <div id="notice" class="notice" role="alert" hidden></div>
       <form id="ask" class="ask" autocomplete="off">
         <label for="input" class="sr-only">Your question</label>
-        <textarea id="input" rows="2" placeholder="Ask a question, e.g. What do Catholics believe about life after death?"></textarea>
+        <textarea id="input" rows="1" placeholder="Ask a question, e.g. What do Catholics believe about life after death?"></textarea>
         <div class="ask-buttons">
           <button id="micBtn" type="button" class="btn icon" aria-pressed="false" title="Speak your question">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
@@ -77,7 +80,8 @@
           <button id="sendBtn" type="submit" class="btn primary">Ask</button>
         </div>
       </form>
-      <p class="disclaimer">An AI study guide: it can make mistakes. Check anything important with your teacher. Your conversation stays on this device. Spoken questions are turned into text by your browser's maker (Apple on an iPad).</p>
+      <p class="disclaimer short">An AI study guide: it can make mistakes. Check with your teacher.</p>
+      <p class="disclaimer long">An AI study guide: it can make mistakes. Check anything important with your teacher. Your conversation stays on this device. Spoken questions are turned into text by your browser's maker (Apple on an iPad or iPhone, Google on Android).</p>
     </section>
   </main>
 </div>

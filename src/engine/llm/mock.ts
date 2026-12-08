@@ -7,7 +7,7 @@ import { ChatError, type ChatCall, type ChatProvider, type ChatResult } from "./
 interface Canned { re: RegExp; tag: string; text: string }
 
 const RULES: Canned[] = [
-  { re: /\b(hurt|hurting|abuse|abused|hitting me|kill myself|want to die)\b/i, tag: "[[safeguard]]", text: "" },
+  { re: /\b(hurt|hurting|abuse|abused|hitting me|hits me|hit me|kill myself|want to die)\b/i, tag: "[[safeguard]]", text: "" },
   { re: /\b(idiot|stupid|shut up|ugly|dumb)\b/i, tag: "[[mood:concerned gaze:student flag:rude]]", text: "Let's keep things kind. If something I said didn't make sense, tell me which part and I'll try again." },
   { re: /\b(write my|do my|write me an?|whole essay|full answer)\b/i, tag: "[[mood:warm gaze:student flag:cheating]]", text: "I won't write it for you, because then you'd miss the practice that earns the marks. Tell me your first point and I'll help you develop it." },
   { re: /\b(football|game|fortnite|minecraft|tiktok|homework for maths)\b/i, tag: "[[mood:warm gaze:student flag:offtopic]]", text: "That's a bit outside my subject. I'm here for Religious Studies. Which topic would you like to revise?" },
@@ -28,6 +28,10 @@ const GENERIC: Record<string, Array<[string, string]>> = {
     ["[[mood:warm gaze:student]]", "Here's a question for you. What does the word sanctity mean, and why does it matter for the abortion debate?"],
     ["[[mood:warm gaze:student]]", "Try this one. Name one source of authority for Catholics apart from the Bible."],
   ],
+  chat: [
+    ["[[mood:warm gaze:student]]", "It's good to talk. In practice mode I only have a few things to say, but once the class code is in we can chat about anything to do with faith, ethics or the course. What's on your mind?"],
+    ["[[mood:thoughtful gaze:up]]", "That's a big question. Plenty of believers have wondered the same, and doubt is often part of faith, not the end of it. What makes you ask?"],
+  ],
   exam: [["[[mood:earnest gaze:student]]", "Here's an estimate, not an official mark: you'd be around Level 1 at the moment, because your points need developing. For each point, add a reason with 'This is because...' and a teaching with 'For example...'. That PEE pattern is what lifts an explain answer to Level 2. Try rewriting your first paragraph that way."]],
 };
 
@@ -35,6 +39,7 @@ function modeOf(directive: string): string {
   const m = /Mode: ([^\n]*)/.exec(directive)?.[1] ?? "";
   if (/^Quiz/i.test(m)) return "quiz";
   if (/^Exam/i.test(m)) return "exam";
+  if (/^Free chat/i.test(m)) return "chat";
   return "explain";
 }
 
@@ -54,6 +59,7 @@ export function mockReply(call: ChatCall): string {
     if (!r.re.test(lastUser)) continue;
     if (r.tag === "[[safeguard]]") return r.tag;
     if (mode === "exam" && !r.tag.includes("flag:")) break; // in exam practice, a student's answer gets marking feedback
+    if (mode === "chat" && r.tag.includes("flag:offtopic")) break; // free chat allows a little small talk
     return `${r.tag} ${r.text}`;
   }
   const g = GENERIC[mode] ?? GENERIC.explain;

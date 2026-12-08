@@ -17,6 +17,8 @@ export type ToStage =
   | { t: "subtitles"; on: boolean }
   | { t: "subtitle"; text: string }
   | { t: "mouth"; energy: number }
+  /** a reply that was shown but not spoken: the face reacts to its words for a moment */
+  | { t: "react"; text: string }
   | { t: "config"; stage: Settings["stage"]; mirrorGaze: boolean; audio: boolean }
   | { t: "hello" };
 

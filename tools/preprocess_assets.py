@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Asset preprocessing for the Socrates avatar.  Re-runnable:
+Asset preprocessing for the Brother Anselm portrait (adapted from the Socrates engine).  Re-runnable:
 
     python3 tools/preprocess_assets.py            # writes public/assets/
     python3 tools/preprocess_assets.py --debug    # also writes assets/work/debug_*.png
@@ -11,7 +11,7 @@ Output: public/assets/
           layers/<name>.webp  face-crop layers, RGB + soft mask in alpha
           flow.png           optical-flow fields (RG16 in two 8-bit PNG halves) for mouth layers
           depth.webp         synthetic depth/normal data for the 2.5D head turn
-          backdrop.webp      16:9 pre-blurred backdrop
+          backdrop.webp      square pre-blurred backdrop (the stage cover-fits it)
           manifest.json      crop box, layer list, sizes
 Every JPEG is decoded exactly once into float32 and never re-encoded
 (DECISIONS.md D6).  Originals are never copied to public/.
@@ -73,6 +73,17 @@ def guided_filter(I, p, r, eps):
     return cv2.boxFilter(a, -1, k) * I + cv2.boxFilter(b, -1, k)
 
 
+def median1d(v, size):
+    """Running median with edge padding (keeps the tool free of SciPy)."""
+    r = size // 2
+    p = np.pad(v, r, mode="edge")
+    return np.median(np.lib.stride_tricks.sliding_window_view(p, size), axis=1)
+
+
+BG_SIDE_SEED = 0.66      # fraction of the height above which the side edges are backdrop
+NECK_Y = 0.68            # fraction of the height below which the outline only widens
+
+
 def cutout_alpha(base):
     """Bust alpha from a fitted smooth background model (the backdrop is a soft charcoal gradient)."""
     h, w = base.shape[:2]
@@ -81,20 +92,29 @@ def cutout_alpha(base):
     xn, yn = xx / w * 2 - 1, yy / h * 2 - 1
     feats = np.stack([np.ones_like(xn), xn, yn, xn * yn, xn * xn, yn * yn, xn ** 3, yn ** 3,
                       xn * xn * yn, xn * yn * yn, xn ** 4, yn ** 4], -1).reshape(-1, 12)
-    # seed background: outer frame band
+    # seed background: top band and the sides above the shoulders (the habit runs off the bottom
+    # and lower sides of the picture, so those edges are figure, not background)
     bg = np.zeros((h, w), bool)
-    bg[:40, :] = bg[:, :30] = bg[:, -30:] = True
-    bg[-40:, :] = True
+    bg[:40, :] = True
+    side = int(h * BG_SIDE_SEED)
+    bg[:side, :30] = bg[:side, -30:] = True
+    # Texture: the backdrop is a smooth gradient; the woven habit and the hair are not.
+    L = lab[..., 0]
+    mu = cv2.blur(L, (9, 9))
+    tex = np.sqrt(np.maximum(cv2.blur(L * L, (9, 9)) - mu * mu, 0))
+    tex = cv2.GaussianBlur(np.maximum(tex - 0.8, 0), (0, 0), 3)
     resid = None
     for _ in range(6):
         idx = bg.reshape(-1)
         coef = np.linalg.lstsq(feats[idx], lab.reshape(-1, 3)[idx], rcond=None)[0]
         model = (feats @ coef).reshape(h, w, 3)
         d = lab - model
-        # Marble is lighter and warm-tinted; the backdrop and its cast shadow are
-        # neutral grey. Darkening alone therefore does not count as "bust".
-        dl = np.maximum(d[..., 0], 0) + 0.35 * np.maximum(-d[..., 0], 0) * (np.hypot(d[..., 1], d[..., 2]) > 4.0)
-        resid = np.sqrt(dl ** 2 + d[..., 1] ** 2 + d[..., 2] ** 2)
+        # The friar's face and hair are lighter than the backdrop; the brown habit is about as dark
+        # but warmer (a/b) and textured. The backdrop is neutral and smooth, so darkening alone
+        # does not count as figure.
+        chroma = np.hypot(d[..., 1], d[..., 2])
+        dl = np.maximum(d[..., 0], 0) + 0.35 * np.maximum(-d[..., 0], 0) * (chroma > 3.0)
+        resid = np.sqrt(dl ** 2 + (1.5 * chroma) ** 2 + (2.5 * tex) ** 2)
         bg = resid < 6.0
     soft = np.clip((resid - 4.0) / 10.0, 0, 1)            # soft ramp
     hard = (resid > 9.0).astype(np.uint8)
@@ -103,6 +123,22 @@ def cutout_alpha(base):
     n, lbl, stats, _ = cv2.connectedComponentsWithStats(hard)
     biggest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
     hard = (lbl == biggest).astype(np.uint8)
+    # A head-and-shoulders figure is row-convex (no arms): fill each row between its outermost
+    # figure pixels, so dark folds of the habit that touch the backdrop are not lost. The two edges
+    # are median-smoothed down the rows so the outline stays clean.
+    rows = np.where(hard.any(1))[0]
+    left = np.full(h, -1.0); right = np.full(h, -1.0)
+    for y in rows:
+        xs = np.flatnonzero(hard[y]); left[y], right[y] = xs[0], xs[-1]
+    ok = left >= 0
+    lm = median1d(np.where(ok, left, w), 31)
+    rm = median1d(np.where(ok, right, -1), 31)
+    # below the neck the figure only widens (shoulders, then the habit runs off the picture)
+    neck = int(h * NECK_Y)
+    lm[neck:] = np.minimum.accumulate(lm[neck:]); rm[neck:] = np.maximum.accumulate(rm[neck:])
+    for y in rows:
+        if lm[y] < rm[y]:
+            hard[y, int(lm[y]):int(rm[y]) + 1] = 1
     # fill interior holes
     inv = (1 - hard).astype(np.uint8)
     n, lbl, stats, _ = cv2.connectedComponentsWithStats(inv)
@@ -151,14 +187,15 @@ def defringe(base, alpha, bg_model_rgb=None):
 # Region priors (in 1024-px source coordinates) were measured from the data at
 # build time (see DECISIONS.md D23): where each group of images actually differs
 # from the base.  They only *constrain* each layer's own measured difference.
-CROP = dict(x=360, y=250, w=320, h=420)          # face crop that holds every layer
-PRIOR_MOUTH = dict(cx=512, cy=562, hx=104, hy=92)
-PRIOR_UPPER = dict(cx=522, cy=340, hx=142, hy=76)
-# Measured from the second image set (DECISIONS.md D46).  Those edits re-drew the eyes in every
-# image, so each layer is limited to the one feature it was made for.
-PRIOR_EYES = [dict(cx=431, cy=346, hx=40, hy=28), dict(cx=592, cy=346, hx=38, hy=28)]
-PRIOR_BROW_L = dict(cx=440, cy=292, hx=62, hy=32)     # viewer's left brow
-PRIOR_BROW_R = dict(cx=595, cy=290, hx=58, hy=34)     # viewer's right brow
+# Measured on the friar set (Dec 2026): per-group difference maps against the base after ECC
+# registration (every image lined up to within 1 px).  The mouth group includes the jaw drop of "ah".
+CROP = dict(x=352, y=210, w=320, h=500)          # face crop that holds every layer
+PRIOR_MOUTH = dict(cx=512, cy=590, hx=125, hy=115)
+PRIOR_UPPER = dict(cx=512, cy=318, hx=140, hy=95)
+# Each layer is limited to the one feature it was made for.
+PRIOR_EYES = [dict(cx=430, cy=368, hx=46, hy=32), dict(cx=598, cy=366, hx=46, hy=32)]
+PRIOR_BROW_L = dict(cx=470, cy=305, hx=72, hy=58)     # viewer's left brow (with its forehead creases)
+PRIOR_BROW_R = dict(cx=585, cy=318, hx=70, hy=48)     # viewer's right brow
 PRIORS = {"mouth": PRIOR_MOUTH, "upper": PRIOR_UPPER, "eyes": PRIOR_EYES, "brow_l": PRIOR_BROW_L, "brow_r": PRIOR_BROW_R}
 
 # (output name, source image, region, dilate px, feather sigma, has flow)
@@ -247,8 +284,8 @@ def colour_match(base, layer, mask):
 # Iris centres in the base and how far the iris slides in the sideways-look images, measured by
 # hand on a 5-px grid.  DIS cannot follow a smooth stone iris that far (it gave a double pupil
 # half-way), so these two layers get an analytic flow: the iris slides inside the eye opening.
-IRIS = [(434, 353), (592, 353)]
-GAZE_SHIFT = {"gaze_left": (-9.5, 0.0), "gaze_right": (13.0, 0.0)}
+IRIS = [(429, 362), (599, 359)]
+GAZE_SHIFT = {"gaze_left": (-17.0, 0.0), "gaze_right": (9.5, 0.0)}
 
 
 def iris_flow(shape, d, x0, y0):
@@ -268,8 +305,8 @@ def iris_flow(shape, d, x0, y0):
 # Open-mouth layers: deepen the shadow inside the opening so it reads as open from the back of a
 # classroom (DECISIONS.md D50).  Only pixels that are dark in the layer *and* much darker than the
 # base at the same place (the gap between the lips) are touched; teeth and lips are unchanged.
-DEEPEN = {"mouth_mid": 0.3, "mouth_ah": 0.4, "mouth_eh": 0.35, "mouth_rest": 0.35, "mouth_osoft": 0.3,
-          "mouth_ee": 0.35, "mouth_oo": 0.4, "mouth_smile": 0.5}
+# The friar is a photograph with a real dark gap, so this is only a light touch.
+DEEPEN = {"mouth_mid": 0.8, "mouth_ah": 0.85, "mouth_eh": 0.8, "mouth_rest": 0.75, "mouth_osoft": 0.8}
 
 
 def deepen_opening(base, layer, mask, factor):
@@ -304,10 +341,13 @@ def save_png(path, arr8):
     Image.fromarray(arr8, "RGBA").save(path, optimize=True)
 
 
+FLOW_LIMIT = 48.0          # px; the jaw drop of "ah" moves about 45 px
+
+
 def encode_flow(f, g, fade):
     """Two flow fields (pixels) -> one RGBA8: RG = base->layer, BA = layer->base. 0 px = 128."""
     out = np.zeros(f.shape[:2] + (4,), np.uint8)
-    lim = 31.0
+    lim = FLOW_LIMIT
     for k, fld in enumerate((f, g)):
         fld = np.clip(fld * fade[..., None], -lim, lim)
         out[..., 2 * k:2 * k + 2] = np.round((fld / lim * 0.5 + 0.5) * 255).astype(np.uint8)
@@ -326,19 +366,18 @@ def make_depth(alpha, base):
     relief = np.clip(0.5 + 0.12 * lum, 0, 1)
     depth = np.clip(0.8 * dome + 0.2 * relief * dome, 0, 1)
     yy = np.arange(h, dtype=np.float32)[:, None]
-    head = np.clip(1.0 - 0.65 * np.clip((yy - 700) / 180, 0, 1), 0, 1)   # shoulders turn less
+    head = np.clip(1.0 - 0.65 * np.clip((yy - 680) / 160, 0, 1), 0, 1)   # neck and shoulders turn less
     depth = depth * head
     return cv2.GaussianBlur(depth, (0, 0), 2.0) * (alpha > 0.02)
 
 
+BACKDROP_SIZE = 1200
+
+
 def make_backdrop(bd):
-    """16:9 crop, upscaled and softly blurred (depth-of-field), exported at 1600x900."""
-    h, w = bd.shape[:2]
-    ch = int(w * 9 / 16)
-    y0 = int(h * 0.22)
-    crop = bd[y0:y0 + ch, :]
-    big = cv2.resize(crop, (1600, 900), interpolation=cv2.INTER_LANCZOS4)
-    return cv2.GaussianBlur(big, (0, 0), 5.5)
+    """Square, resized and softly blurred (depth-of-field); the stage cover-fits it to any screen."""
+    big = cv2.resize(bd, (BACKDROP_SIZE, BACKDROP_SIZE), interpolation=cv2.INTER_AREA)
+    return cv2.GaussianBlur(big, (0, 0), 6.0)
 
 
 def main():
@@ -356,7 +395,7 @@ def main():
     bust = np.dstack([col, alpha])
     save_webp(OUT / "bust.webp", bust, quality=93)
     save_webp(OUT / "depth.webp", make_depth(alpha, base), lossless=True)
-    save_webp(OUT / "backdrop.webp", make_backdrop(load("backdrop_court")), quality=86)
+    save_webp(OUT / "backdrop.webp", make_backdrop(load("backdrop")), quality=86)
 
     C = CROP
     sl = (slice(C["y"], C["y"] + C["h"]), slice(C["x"], C["x"] + C["w"]))
@@ -392,16 +431,23 @@ def main():
     flowed = [i for i, l in enumerate(manifest_layers) if "flow" in l]
     assert flowed == list(range(len(flowed))), "layers with flow must come first"
     ys, xs = np.where(alpha > 0.5)
+    # first row where the figure reaches the left or right edge of the photograph (the habit's cut edge)
+    touch = np.where((alpha[:, 0] > 0.5) | (alpha[:, -1] > 0.5))[0]
+    edge_y = int(touch.min()) if touch.size else 1024
     manifest = {
         "version": 1,
         "bust": {"file": "bust.webp", "depth": "depth.webp", "size": [1024, 1024],
                  "bbox": [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())],
-                 "pivot": [512, 960]},
+                 "pivot": [512, 900], "edgeY": edge_y},
         "crop": CROP,
-        "flowLimit": 31.0,
-        "backdrop": {"file": "backdrop.webp", "size": [1600, 900]},
+        "flowLimit": FLOW_LIMIT,
+        "backdrop": {"file": "backdrop.webp", "size": [BACKDROP_SIZE, BACKDROP_SIZE]},
+        # eyelid travel for the blink wipe (bust px): top of the open lid to the closed lid line
+        "blink": [338, 392],
+        # a photograph: light touch of the lamp-light shading, no plinth shadows
+        "look": {"shade": 0.14, "tint": [1.03, 1.0, 0.95], "rim": 0.3, "plinth": 0, "lamp": 0.6},
         "layers": manifest_layers,
-        "anchors": {"mouth": [512, 562], "eyeL": [455, 348], "eyeR": [570, 348], "brow": [522, 320]},
+        "anchors": {"mouth": [514, 548], "eyeL": [429, 362], "eyeR": [599, 359], "brow": [512, 325]},
     }
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1))
     print("\n".join(report))

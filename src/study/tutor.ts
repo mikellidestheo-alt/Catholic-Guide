@@ -174,7 +174,7 @@ export class Tutor {
       this.d.session.commit([{ role: "user", content: userContent }, { role: "system", content: directive }, { role: "assistant", content: `${tagText} ${text}` }]);
       this.d.session.update(entry.id, { text, tag, flags: tag.flags, streaming: false, usage: res.usage });
       if (speak) this.pipeline.finish();
-      else this.speakingDone();
+      else { this.d.stage.send({ t: "react", text }); this.speakingDone(); }
     } catch (err) {
       window.clearTimeout(ft);
       if (myGen !== this.genId) return;
@@ -206,7 +206,7 @@ export class Tutor {
     const first = paras[0]?.tag ?? DEFAULT_TAG;
     this.d.session.add({ kind: "guide", text, tag: first });
     this.d.stage.send({ t: "look", mood: first.mood, gaze: first.gaze });
-    if (!speak) { this.setState("idle"); return; }
+    if (!speak) { this.d.stage.send({ t: "react", text }); this.setState("idle"); return; }
     this.pipeline.begin();
     for (const h of paras) for (const s of splitSentences(stripTags(h.rest))) this.pipeline.add(s, h.hadTag ? h.tag : first);
     this.pipeline.finish();

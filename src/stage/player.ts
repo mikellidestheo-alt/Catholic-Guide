@@ -139,6 +139,12 @@ export class Player {
   }
 
   /** Mouth channels (eh, ah, fv, ee, oo, lips-closed) and energy at the heard time; null when silent. */
+  /** How far through an item the listener is, 0..1. */
+  progress(item: QueuedItem): number {
+    const d = item.end - item.start;
+    return d > 0 ? Math.min(1, Math.max(0, (this.heardTime() - item.start) / d)) : 0;
+  }
+
   mouthAt(item: QueuedItem | null, out: Float32Array): number {
     out.fill(0);
     if (!item || !item.track) return item ? 0.5 : 0;
