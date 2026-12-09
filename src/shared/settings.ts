@@ -25,6 +25,8 @@ export function loadSettings(): Settings {
   if ((defaults as unknown as Settings).workerUrl) s.workerUrl = (defaults as unknown as Settings).workerUrl;
   // Hesitations are not a personal choice: the site's setting (content/settings.json) always applies.
   s.voice.natural = (defaults as unknown as Settings).voice.natural;
+  // Speaking pace is the site's setting too (a browser that saved the old, slower pace moves on to the current one).
+  s.voice.phonon.speed = (defaults as unknown as Settings).voice.phonon.speed;
   // Ambience became on-by-default: browsers that saved the old "off" before the student ever chose it move on to the site default.
   if (s.ambienceV !== 2) s.ambience = (defaults as unknown as Settings).ambience;
   const az = s.voice?.azure;

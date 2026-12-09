@@ -36,7 +36,7 @@
     "_provider": "'phonon' (free, runs in the student's browser, no key; about 44 MB downloaded once per device; the default), 'none' (text only: nothing to download), 'kokorohosted' (needs DEEPINFRA_API_KEY on the Worker), or 'browser' (built-in voices, lowest quality). The student can switch the voice off on the page.",
     "phonon": {
       "voice": "Master Aldric",
-      "speed": 0.95,
+      "speed": 1.12,
       "backend": "auto",
       "_voice": "British male voices: Hugh, Spencer, Teddy, Toby, Alfie, Edwin, Master Aldric. Listen on the Voice audition page (voices.html)."
     },

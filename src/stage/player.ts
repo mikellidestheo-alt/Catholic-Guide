@@ -20,6 +20,9 @@ export interface PlayerEvents {
   onIdle(): void;
 }
 
+/** Voice level before the limiter. Phone speakers (a Pixel at full volume) play the raw voice quietly, so it is lifted about 7 dB and a limiter stops any clipping. */
+const VOICE_GAIN = 2.2;
+
 /** Schedules speech on one AudioContext clock and reports which item and mouth frame is current. */
 export class Player {
   private ctx: AudioContext | null = null;
@@ -49,7 +52,10 @@ export class Player {
       if (nav.audioSession) { try { nav.audioSession.type = "playback"; } catch { /* older Safari */ } }
       this.ctx = new AudioContext({ latencyHint: "interactive" });
       this.gain = this.ctx.createGain();
-      this.gain.connect(this.ctx.destination);
+      this.gain.gain.value = VOICE_GAIN;
+      const limiter = this.ctx.createDynamicsCompressor();   // a fast, hard compressor used as a limiter
+      limiter.threshold.value = -6; limiter.knee.value = 4; limiter.ratio.value = 20; limiter.attack.value = 0.002; limiter.release.value = 0.12;
+      this.gain.connect(limiter); limiter.connect(this.ctx.destination);
       // iOS only fully unlocks Web Audio once a sound has started inside the tap: play one silent sample.
       const silent = this.ctx.createBufferSource();
       silent.buffer = this.ctx.createBuffer(1, 1, 22050);
@@ -110,7 +116,7 @@ export class Player {
       const toStop = this.items.map((i) => i.source);
       window.setTimeout(() => {
         toStop.forEach((s) => { try { s?.stop(); } catch { /* not started */ } });
-        if (this.ctx && this.gain) { this.gain.gain.cancelScheduledValues(this.ctx.currentTime); this.gain.gain.setValueAtTime(1, this.ctx.currentTime); }
+        if (this.ctx && this.gain) { this.gain.gain.cancelScheduledValues(this.ctx.currentTime); this.gain.gain.setValueAtTime(VOICE_GAIN, this.ctx.currentTime); }
       }, fade * 1000 + 30);
     }
     for (const it of this.items) if (it.started && !it.ended) { it.ended = true; this.events.onEnd(it); }
