@@ -359,7 +359,9 @@ async function playPreview() {
     const buf = previewCtx.createBuffer(1, clip.pcm.length, clip.sr);
     buf.copyToChannel(clip.pcm as Float32Array<ArrayBuffer>, 0);
     const src = previewCtx.createBufferSource();
-    src.buffer = buf; src.connect(previewCtx.destination); src.start();
+    const lift = previewCtx.createGain(); lift.gain.value = 2.2;   // same lift and limiter as the voice itself
+    const lim = previewCtx.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12;
+    src.buffer = buf; src.connect(lift); lift.connect(lim); lim.connect(previewCtx.destination); src.start();
     previewSrc = src; voiceHint.textContent = "";
   } catch (e) {
     if (tok === previewTok) voiceHint.textContent = `The voice sample could not play (${(e as Error).message}).`;
